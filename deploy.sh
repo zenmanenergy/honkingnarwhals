@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# Run on the server after git pull:  bash deploy.sh
+set -euo pipefail
+cd "$(dirname "$(readlink -f "$0")")"
+
+if [ ! -f Server/.env ]; then
+	echo "Server/.env is missing. See docs/SETUP.md." >&2
+	exit 1
+fi
+
+# The folder name is the service name: honkingnarwhals is live, honkingnarwhals-dev is dev.
+SERVICE="$(basename "$PWD")"
+
+echo "== Server =="
+[ -d Server/venv ] || python3 -m venv Server/venv
+Server/venv/bin/pip install --quiet -r Server/requirements.txt
+
+echo "== Client =="
+cd Client
+npm install --no-audit --no-fund
+npm run build
+cd ..
+
+echo "== Restart =="
+systemctl restart "$SERVICE"
+sleep 2
+systemctl is-active --quiet "$SERVICE" || { journalctl -u "$SERVICE" -n 30 --no-pager; exit 1; }
+echo "Deployed $SERVICE."

@@ -1,0 +1,12 @@
+[Unit]
+Description=Honking Narwhals API
+After=network.target mysql.service
+
+[Service]
+User=www-data
+WorkingDirectory=/opt/honkingnarwhals/Server
+ExecStart=/opt/honkingnarwhals/Server/venv/bin/gunicorn --workers 2 --bind 127.0.0.1:5010 app:app
+Restart=always
+
+[Install]
+WantedBy=multi-user.target

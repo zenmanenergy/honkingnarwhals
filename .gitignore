@@ -1,0 +1,6 @@
+.env
+node_modules/
+.svelte-kit/
+Client/build/
+Server/venv/
+__pycache__/

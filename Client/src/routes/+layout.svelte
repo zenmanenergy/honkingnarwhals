@@ -1,0 +1,88 @@
+<script>
+	import '../app.css';
+	import { onMount } from 'svelte';
+	import { page } from '$app/state';
+	import { getMemberToken } from '$lib/memberSession.js';
+	import { clearBadge } from '$lib/push.js';
+	import { isActive } from './layout.js';
+	import { CONTACT_EMAIL } from '$lib/config.js';
+
+	let { children } = $props();
+	let menuOpen = $state(false);
+	let scrolled = $state(0);
+
+	const links = [
+		{ href: '/', label: 'Home' },
+		{ href: '/about', label: 'About Us' },
+		{ href: '/join', label: 'Join the Team' },
+		{ href: '/sponsor', label: 'Sponsor the Team' },
+		{ href: '/dashboard', label: 'Dashboard' },
+		{ href: '/chat', label: 'Chat' },
+		{ href: '/calendar', label: 'Calendar' },
+		{ href: '/tasks', label: 'Tasks' },
+		{ href: '/sprint', label: 'Sprint' },
+		{ href: '/log', label: 'Log' },
+		{ href: '/ideas', label: 'Ideas' },
+		{ href: '/parts', label: 'Parts' },
+		{ href: '/alerts', label: 'Notifications' }
+	];
+
+	// The pages people use at the shop, shown as tabs at the bottom of a phone.
+	const tabs = [
+		{ href: '/dashboard', label: 'Today' },
+		{ href: '/chat', label: 'Chat' },
+		{ href: '/tasks', label: 'Tasks' },
+		{ href: '/calendar', label: 'Calendar' },
+		{ href: '/log', label: 'Log' }
+	];
+	const member = $derived([...tabs.map((tab) => tab.href), '/ideas', '/parts', '/alerts', '/review', '/who', '/sprint'].some((path) => page.url.pathname.startsWith(path)));
+
+	// Opening the app clears the number on its icon.
+	onMount(() => {
+		const seen = () => document.visibilityState === 'visible' && getMemberToken() && clearBadge();
+		seen();
+		document.addEventListener('visibilitychange', seen);
+		return () => document.removeEventListener('visibilitychange', seen);
+	});
+</script>
+
+<svelte:window bind:scrollY={scrolled} />
+
+<nav class="navbar" style:box-shadow={scrolled > 100 ? '0 4px 20px rgba(0, 0, 0, 0.4)' : null}>
+	<div class="nav-container">
+		<div class="nav-logo">
+			<h1>Honking Narwhals</h1>
+			<p class="team-number">FIRST Robotics Team 9214</p>
+		</div>
+		<button class="menu-toggle" aria-label="Menu" onclick={() => (menuOpen = !menuOpen)}>
+			<span>{menuOpen ? '✕' : '☰'}</span>
+		</button>
+		<ul class="nav-menu" class:active={menuOpen}>
+			{#each links as link}
+				<li><a href={link.href} class:active={isActive(page.url.pathname, link.href)} onclick={() => (menuOpen = false)}>{link.label}</a></li>
+			{/each}
+		</ul>
+	</div>
+</nav>
+
+<div class:member>
+{@render children()}
+
+{#if !page.url.pathname.startsWith('/chat')}
+<footer>
+	<div class="container">
+		<p>&copy; 2026 Honking Narwhals - FIRST Robotics Team 9214 | Norfolk, VA</p>
+		<p>Meeting at <a href="http://www.757makerspace.com" target="_blank" rel="noopener">757 Makerspace</a> - 737 E 23rd St, Norfolk, VA 23504</p>
+		<p><a href="mailto:{CONTACT_EMAIL}">{CONTACT_EMAIL}</a></p>
+	</div>
+</footer>
+{/if}
+</div>
+
+{#if member}
+	<nav class="tabbar" aria-label="Team pages">
+		{#each tabs as tab}
+			<a href={tab.href} class:active={isActive(page.url.pathname, tab.href)}>{tab.label}</a>
+		{/each}
+	</nav>
+{/if}

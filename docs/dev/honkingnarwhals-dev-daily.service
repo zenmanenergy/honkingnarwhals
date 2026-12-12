@@ -1,0 +1,8 @@
+[Unit]
+Description=Honking Narwhals dev reminders
+
+[Service]
+Type=oneshot
+User=www-data
+WorkingDirectory=/opt/honkingnarwhals-dev/Server
+ExecStart=/opt/honkingnarwhals-dev/Server/venv/bin/python DailyTasks.py
