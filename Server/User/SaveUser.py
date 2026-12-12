@@ -7,7 +7,7 @@ from _Lib.LoggedOut import LoggedOut
 from _Lib.Skills import SKILLS
 from _Lib.UUID import NewUUID
 
-MINIMUM_PASSWORD = 12
+MINIMUM_PASSWORD = 8
 TEXT_FIELDS = {'firstName': 100, 'lastName': 100, 'email': 255, 'phone': 30, 'school': 200}
 ROLE_FIELDS = ['isStudent', 'isParent', 'isMentor', 'isAdmin']
 FLAG_FIELDS = ['canSignIn', 'isScreened', 'usuallyFridays']

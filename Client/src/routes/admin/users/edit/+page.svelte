@@ -157,7 +157,7 @@
 
 						{#if user.isAdmin}
 							<div class="form-group">
-								<label for="password">{saved.isAdmin ? 'New password (leave blank to keep)' : 'Password (12 or more characters)'}</label>
+								<label for="password">{saved.isAdmin ? 'New password (leave blank to keep)' : 'Password (8 or more characters)'}</label>
 								<input id="password" type="password" bind:value={password} autocomplete="new-password">
 							</div>
 						{/if}

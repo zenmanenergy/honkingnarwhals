@@ -10,7 +10,7 @@ from werkzeug.security import generate_password_hash
 from _Lib.Database import ConnectToDatabase
 from _Lib.UUID import NewUUID
 
-MINIMUM_LENGTH = 12
+MINIMUM_LENGTH = 8
 
 
 def main():
