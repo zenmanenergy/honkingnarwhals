@@ -4,7 +4,7 @@
 	import { page } from '$app/state';
 	import { getMemberToken } from '$lib/memberSession.js';
 	import { clearBadge } from '$lib/push.js';
-	import { isActive } from './layout.js';
+	import { isActive } from '$lib/nav.js';
 	import { CONTACT_EMAIL } from '$lib/config.js';
 
 	let { children } = $props();

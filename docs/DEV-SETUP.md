@@ -36,13 +36,13 @@ Connect from PowerShell with `ssh root@SERVER_IP`, then:
 
 ```
 grep PRETTY /etc/os-release
-ss -ltnp | grep -E ':(80|443|3306|5011) '
+ss -ltnp | grep -E ':(80|443|3306|5012) '
 node -v; mysql --version; nginx -v
 ssh -T git@github.com
 ```
 
 Stop here if something other than nginx is on port 80 or 443 (Caddy, for example), or something
-is already on 5011. The last command should greet you by your GitHub name.
+is already on 5012. The last command should greet you by your GitHub name.
 
 ## 4. Packages
 

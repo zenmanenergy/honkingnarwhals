@@ -22,6 +22,10 @@ npm run build
 cd ..
 
 echo "== Restart =="
+if ! systemctl cat "$SERVICE" >/dev/null 2>&1; then
+	echo "Built, but the $SERVICE service is not installed. See docs/DEV-SETUP.md (dev) or docs/SETUP.md (live)." >&2
+	exit 1
+fi
 systemctl restart "$SERVICE"
 sleep 2
 systemctl is-active --quiet "$SERVICE" || { journalctl -u "$SERVICE" -n 30 --no-pager; exit 1; }

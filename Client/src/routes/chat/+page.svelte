@@ -22,7 +22,7 @@
 	let busy = $state(false);
 	let errorMessage = $state('');
 	let notice = $state('');
-	let end;
+	let end = $state();
 
 	// A new private chat has no messages yet, so it is only in the list of people.
 	const channel = $derived(
