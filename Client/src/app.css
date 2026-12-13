@@ -926,7 +926,7 @@ textarea { width: 100%; padding: 0.75rem; border: 2px solid #e9ecef; border-radi
 
 /* Chat */
 .chat-tabs { display: flex; gap: 0.4rem; margin-bottom: 0.5rem; }
-.chat-tabs button { flex: 1; min-height: 48px; padding: 0.4rem; font: inherit; font-size: 0.9rem; line-height: 1.2; color: #16213e; background: white; border: 2px solid #e9ecef; border-radius: 8px; cursor: pointer; }
+.chat-tabs button { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; min-height: 48px; padding: 0.4rem; font: inherit; font-size: 0.9rem; line-height: 1.2; color: #16213e; background: white; border: 2px solid #e9ecef; border-radius: 8px; cursor: pointer; }
 .chat-tabs button.chosen { background: #16213e; border-color: #16213e; color: white; }
 .unread { display: inline-block; min-width: 1.4rem; padding: 0 0.35rem; border-radius: 1rem; background: #c0392b; color: white; font-size: 0.8rem; }
 .chat-day { text-align: center; font-size: 0.85rem; color: #666; }
@@ -977,7 +977,8 @@ textarea { width: 100%; padding: 0.75rem; border: 2px solid #e9ecef; border-radi
 .avatar { display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: center; border-radius: 50%; object-fit: cover; color: white; font-size: 0.8rem; font-weight: 700; }
 .chat-row { display: flex; gap: 0.5rem; align-items: flex-end; margin: 0.5rem 0; }
 .chat-row.mine { flex-direction: row-reverse; }
-.chat-row .bubble { margin: 0; min-width: 0; max-width: calc(100% - 44px); }
+/* The body keeps its own line breaks. Without this the spacing in the page's code shows up as blank lines. */
+.chat-row .bubble { white-space: normal; margin: 0; min-width: 0; max-width: calc(100% - 44px); }
 .member .chat-row .bubble { max-width: calc(100% - 44px); }
 .chat-row.mine .bubble.student { margin-left: 0; }
 .avatar-preview { width: 128px; height: 128px; border-radius: 50%; }

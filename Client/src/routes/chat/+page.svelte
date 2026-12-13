@@ -7,6 +7,9 @@
 
 	const EVERY = 4000;
 
+	// The tabs have to fit across a phone. The full name is shown under them.
+	const SHORT_NAMES = { team: 'Students', adults: 'Parents', all: 'News' };
+
 	let isLoading = $state(true);
 	let channels = $state([]);
 	let chats = $state([]);
@@ -207,7 +210,7 @@
 				<nav class="chat-tabs" aria-label="Channels">
 					{#each channels as item (item.id)}
 						<button type="button" class:chosen={item.id === current} onclick={() => open(item.id)}>
-							{item.name}{#if item.unread} <span class="unread">{item.unread}</span>{/if}
+							{SHORT_NAMES[item.id] ?? item.name}{#if item.unread} <span class="unread">{item.unread}</span>{/if}
 						</button>
 					{/each}
 					<button type="button" class:chosen={listing || isPrivate} onclick={showList}>
@@ -243,7 +246,7 @@
 						<p><button type="button" class="link-button" onclick={showList}>Back</button> <strong>{channel.name}</strong></p>
 						{#if channel.note}<p class="chat-note">{channel.note}</p>{/if}
 					{:else}
-						<p><small>{current === 'all' ? 'Mentors post here.' : 'Everyone in this channel sees this.'}</small></p>
+						<p><small>{channel.name}. {current === 'all' ? 'Mentors post here.' : 'Everyone here sees this.'}</small></p>
 					{/if}
 					<p><button type="button" class="link-button" onclick={mute}>{channel.muted ? 'Notifications are off - turn on' : 'Turn off notifications'}</button></p>
 					{#if more}<p><button type="button" class="link-button" onclick={earlier}>Show earlier messages</button></p>{/if}
