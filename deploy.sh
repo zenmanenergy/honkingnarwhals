@@ -1,7 +1,16 @@
 #!/usr/bin/env bash
-# Run on the server after git pull:  bash deploy.sh
+# Run on the server:  ./deploy.sh
 set -euo pipefail
 cd "$(dirname "$(readlink -f "$0")")"
+
+# Pull first, then start over so that a newly pulled copy of this script is the one that runs.
+if [ -z "${PULLED:-}" ]; then
+	echo "== Pull =="
+	# npm install can rewrite the lock file here, which would block the pull.
+	git checkout --quiet -- Client/package-lock.json 2>/dev/null || true
+	git pull --ff-only
+	PULLED=1 exec bash "$PWD/$(basename "$0")" "$@"
+fi
 
 if [ ! -f Server/.env ]; then
 	echo "Server/.env is missing. See docs/SETUP.md." >&2
