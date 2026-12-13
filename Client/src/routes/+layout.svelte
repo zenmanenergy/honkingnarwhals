@@ -3,9 +3,10 @@
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { signOut } from './calendar/calendar.js';
+	import { mustInstall } from './install/install.js';
 	import { page } from '$app/state';
 	import { getMemberToken } from '$lib/memberSession.js';
-	import { clearBadge } from '$lib/push.js';
+	import { clearBadge, mustTurnOn } from '$lib/push.js';
 	import { isActive } from '$lib/nav.js';
 	import { CONTACT_EMAIL } from '$lib/config.js';
 
@@ -40,7 +41,7 @@
 		{ href: '/calendar', label: 'Calendar' },
 		{ href: '/log', label: 'Log' }
 	];
-	const member = $derived([...tabs.map((tab) => tab.href), '/ideas', '/parts', '/alerts', '/review', '/who', '/sprint'].some((path) => page.url.pathname.startsWith(path)));
+	const member = $derived([...tabs.map((tab) => tab.href), '/ideas', '/parts', '/alerts', '/review', '/who', '/sprint', '/approvals'].some((path) => page.url.pathname.startsWith(path)));
 
 	// Looked up again on every page change, so the menu follows signing in and out.
 	const signedIn = $derived.by(() => page.url.pathname !== '' && getMemberToken() !== '');
@@ -52,6 +53,20 @@
 		await signOut();
 		goto('/signin');
 	}
+
+	// Team pages stay closed until a phone is in the Home Screen app with notifications on.
+	$effect(() => {
+		const path = page.url.pathname;
+		if (!signedIn || !member) return;
+		if (mustInstall()) {
+			goto('/install', { replaceState: true });
+			return;
+		}
+		if (path.startsWith('/alerts')) return;
+		mustTurnOn().then((needed) => {
+			if (needed && page.url.pathname === path) goto('/alerts', { replaceState: true });
+		});
+	});
 
 	// Opening the app clears the number on its icon.
 	onMount(() => {

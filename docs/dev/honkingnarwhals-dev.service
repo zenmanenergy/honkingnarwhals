@@ -5,7 +5,7 @@ After=network.target mysql.service
 [Service]
 User=www-data
 WorkingDirectory=/opt/honkingnarwhals-dev/Server
-ExecStart=/opt/honkingnarwhals-dev/Server/venv/bin/gunicorn --workers 2 --bind 127.0.0.1:5012 app:app
+ExecStart=/opt/honkingnarwhals-dev/Server/venv/bin/gunicorn --no-control-socket --workers 2 --bind 127.0.0.1:5012 app:app
 Restart=always
 
 [Install]

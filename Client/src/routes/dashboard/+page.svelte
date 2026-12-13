@@ -3,6 +3,7 @@
 	import { goto } from '$app/navigation';
 	import { getMemberToken } from '$lib/memberSession.js';
 	import { isIphone, isSupported, refreshDevice } from '$lib/push.js';
+	import { fetchSignups } from '../approvals/approvals.js';
 	import { fetchChannels } from '../chat/chat.js';
 	import { daysText } from '../sprint/sprint.js';
 	import { ANSWERS, answer, answerOf, comingNames, fetchDashboard, formatWhen, taskDone } from './dashboard.js';
@@ -12,6 +13,8 @@
 	let errorMessage = $state('');
 	let needsSetup = $state(false);
 	let unread = $state(0);
+	// Admins only; anyone else is told no and sees nothing.
+	let pending = $state(null);
 
 	// Who this person can answer for: themselves and their children.
 	const people = $derived(data ? [{ id: data.member.id, firstName: 'Me' }, ...data.member.children] : []);
@@ -33,6 +36,7 @@
 	onMount(() => {
 		if (!getMemberToken()) return goto('/signin');
 		load().then(() => (isLoading = false));
+		fetchSignups().then((result) => (pending = result.success ? result.signups.length : null));
 		fetchChannels().then((result) => (unread = result.success ? [...result.channels, ...result.private.filter((item) => item.mine)].reduce((sum, item) => sum + item.unread, 0) : 0));
 		refreshDevice().then((on) => (needsSetup = !on && (isSupported() || isIphone())));
 	});
@@ -51,6 +55,9 @@
 				{#if errorMessage}<p class="form-error" role="alert">{errorMessage}</p>{/if}
 				{#if data}
 					<h2>Hi {data.member.firstName}</h2>
+					{#if pending !== null}
+						<p><a href="/approvals">Sign-ups{pending ? ` - ${pending} waiting for approval` : ''}</a></p>
+					{/if}
 					{#if data.sprint?.active}
 						<a class="sprint-goal" href="/sprint">
 							<small>Sprint goal - {daysText(data.sprint.daysLeft)}</small>

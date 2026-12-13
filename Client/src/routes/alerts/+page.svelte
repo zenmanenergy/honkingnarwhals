@@ -9,6 +9,8 @@
 	// 'install' (iPhone, not on the Home Screen), 'unsupported', 'off' or 'on'
 	let device = $state('off');
 	let busy = $state(false);
+	let installed = $state(false);
+	let blocked = $state(false);
 	let picked = $state([]);
 	let text = $state('');
 	let path = $state('/tasks');
@@ -36,8 +38,13 @@
 		errorMessage = '';
 		busy = true;
 		const result = await turnOn(status.publicKey);
-		if (result.success) device = 'on';
-		else errorMessage = result.message;
+		if (result.success) {
+			device = 'on';
+			if (installed) goto('/dashboard');
+		} else {
+			blocked = Notification.permission === 'denied';
+			errorMessage = result.message;
+		}
 		busy = false;
 	}
 
@@ -70,6 +77,8 @@
 		if (!getMemberToken()) return goto('/signin');
 		(async () => {
 			await load();
+			installed = isInstalled();
+			blocked = isSupported() && Notification.permission === 'denied';
 			if (isIphone() && !isInstalled()) device = 'install';
 			else if (!isSupported()) device = 'unsupported';
 			else device = (await refreshDevice()) ? 'on' : 'off';
@@ -98,13 +107,22 @@
 					{:else if device === 'unsupported'}
 						<p>This browser cannot receive notifications. Urgent messages will come by email.</p>
 					{:else if device === 'off'}
-						<p>Get new tasks and schedule changes on this device. Without it, only urgent messages come, by email.</p>
+						{#if installed}
+							<p><strong>Turn notifications on to use the team app.</strong> It is how the team reaches you about tasks, schedule changes and messages.</p>
+						{:else}
+							<p>Get new tasks and schedule changes on this device. Without it, only urgent messages come, by email.</p>
+						{/if}
+						{#if blocked}
+							<p>They are blocked for this app. Open your phone's Settings, then Notifications, then Narwhals, and turn on Allow Notifications. Come back and tap the button.</p>
+						{/if}
 						<div class="task-buttons"><button class="primary" disabled={busy} onclick={enable}>Turn on notifications</button></div>
 					{:else}
 						<p>Notifications are on for this device.</p>
 						<div class="task-buttons">
 							<button onclick={test}>Send a test</button>
-							<button onclick={disable}>Turn off</button>
+							{#if !installed}
+								<button onclick={disable}>Turn off</button>
+							{/if}
 						</div>
 						<h3>Send me</h3>
 						{#each KINDS.filter(([kind]) => kind !== 'lead' || status.students.length) as [kind, label]}

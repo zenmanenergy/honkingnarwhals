@@ -7,11 +7,19 @@
 	let isSubmitting = $state(false);
 	let saved = $state(false);
 	let errorMessage = $state('');
+	let age = $state(null);
+	// An adult student may sign up without a parent.
+	const needParent = $derived(!(age >= 18));
 
 	async function submit(event) {
 		event.preventDefault();
+		const form = event.currentTarget;
+		if (form.password.value !== form.repeat.value) {
+			errorMessage = 'The two passwords do not match.';
+			return;
+		}
 		isSubmitting = true;
-		errorMessage = await submitStudent(event.currentTarget);
+		errorMessage = await submitStudent(form);
 		saved = !errorMessage;
 		isSubmitting = false;
 	}
@@ -73,38 +81,49 @@
 								<div class="form-row">
 									<div class="form-group">
 										<label for="studentAge">Student Age *</label>
-										<input type="number" id="studentAge" name="studentAge" min="11" max="19" required>
+										<input type="number" id="studentAge" name="studentAge" min="11" max="19" bind:value={age} required>
 									</div>
 									<div class="form-group">
 										<label for="studentSchool">Student School *</label>
 										<input type="text" id="studentSchool" name="studentSchool" required>
 									</div>
 								</div>
+
+								<div class="form-row">
+									<div class="form-group">
+										<label for="password">Choose a password (8 or more characters) *</label>
+										<input type="password" id="password" name="password" autocomplete="new-password" minlength="8" required>
+									</div>
+									<div class="form-group">
+										<label for="repeat">Password again *</label>
+										<input type="password" id="repeat" name="repeat" autocomplete="new-password" required>
+									</div>
+								</div>
 							</div>
 
 							<!-- Parent/Guardian 1 Information -->
 							<div class="form-section">
-								<h3>Parent/Guardian 1 Information</h3>
+								<h3>Parent/Guardian 1 Information{needParent ? '' : ' (Optional)'}</h3>
 
 								<div class="form-row">
 									<div class="form-group">
 										<label for="parent1FirstName">First Name *</label>
-										<input type="text" id="parent1FirstName" name="parent1FirstName" required>
+										<input type="text" id="parent1FirstName" name="parent1FirstName" required={needParent}>
 									</div>
 									<div class="form-group">
 										<label for="parent1LastName">Last Name *</label>
-										<input type="text" id="parent1LastName" name="parent1LastName" required>
+										<input type="text" id="parent1LastName" name="parent1LastName" required={needParent}>
 									</div>
 								</div>
 
 								<div class="form-row">
 									<div class="form-group">
 										<label for="parent1Email">Email *</label>
-										<input type="email" id="parent1Email" name="parent1Email" required>
+										<input type="email" id="parent1Email" name="parent1Email" required={needParent}>
 									</div>
 									<div class="form-group">
 										<label for="parent1Phone">Phone *</label>
-										<input type="tel" id="parent1Phone" name="parent1Phone" required>
+										<input type="tel" id="parent1Phone" name="parent1Phone" required={needParent}>
 									</div>
 								</div>
 							</div>
@@ -141,14 +160,15 @@
 	{/if}
 
 	<div class="form-actions">
-								<button type="submit" class="cta-button" disabled={isSubmitting}>{isSubmitting ? 'Submitting...' : 'Submit Information'}</button>
+								<button type="submit" class="cta-button" disabled={isSubmitting}>{isSubmitting ? 'Submitting...' : 'Create account'}</button>
 								</div>
 						</form>
 	{:else}
 
 						<div class="next-steps">
 							<h3>✅ Information Received!</h3>
-							<p>Thank you for submitting your information. Now proceed to Step 2:</p>
+							<p>A mentor will check it. Once approved, sign in with your email and the password you chose. Your parents will be sent a link to choose theirs.</p>
+							<p>Now proceed to Step 2:</p>
 							<a href={PAYMENT_URL} class="cta-button" target="_blank" rel="noopener">Pay Team Membership ($250)</a>
 							<p><small>After completing payment, we'll be in touch with meeting details and next steps!</small></p>
 						</div>

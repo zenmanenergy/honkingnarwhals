@@ -322,3 +322,23 @@ CREATE TABLE IF NOT EXISTS retroAnswers (
 	FOREIGN KEY (sprintId) REFERENCES sprints(id) ON DELETE CASCADE,
 	FOREIGN KEY (userId) REFERENCES users(id) ON DELETE CASCADE
 ) DEFAULT CHARSET=utf8mb4;
+
+-- Sign-ups waiting for an admin. No accounts exist until one is approved. Deciding removes the row.
+CREATE TABLE IF NOT EXISTS signups (
+	id CHAR(39) NOT NULL PRIMARY KEY,
+	studentFirstName VARCHAR(100) NOT NULL,
+	studentLastName VARCHAR(100) NOT NULL,
+	studentEmail VARCHAR(255) NOT NULL,
+	details TEXT NOT NULL,
+	passwordHash VARCHAR(255) NOT NULL,
+	createdAt DATETIME NOT NULL DEFAULT (UTC_TIMESTAMP())
+) DEFAULT CHARSET=utf8mb4;
+
+-- One-time links for choosing a first password. Only the hash of the token is stored.
+CREATE TABLE IF NOT EXISTS passwordLinks (
+	id CHAR(39) NOT NULL PRIMARY KEY,
+	userId CHAR(39) NOT NULL UNIQUE,
+	tokenHash CHAR(64) NOT NULL UNIQUE,
+	expiresAt DATETIME NOT NULL,
+	FOREIGN KEY (userId) REFERENCES users(id) ON DELETE CASCADE
+) DEFAULT CHARSET=utf8mb4;

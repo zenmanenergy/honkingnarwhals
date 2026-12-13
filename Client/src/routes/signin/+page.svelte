@@ -69,6 +69,7 @@
 			{#if message}
 				<p role="status">{message}</p>
 			{/if}
+			<p>New student? <a href="/student-info">Create an account</a></p>
 			<p>Forgot your password? Ask a mentor for a new temporary one.</p>
 			<p><a href="/install">Get the app on your phone</a></p>
 			<p><a href="/admin">Admin sign in</a></p>

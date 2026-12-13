@@ -8,6 +8,14 @@
 	<meta name="apple-mobile-web-app-title" content="Narwhals">
 	<meta name="theme-color" content="#1a1a2e">
 	%sveltekit.head%
+	<script>
+		// Android offers its Install button once, often before the install page is open, so keep hold of it.
+		window.addEventListener('beforeinstallprompt', (event) => {
+			event.preventDefault();
+			window.installOffer = event;
+			window.dispatchEvent(new Event('installoffer'));
+		});
+	</script>
 </head>
 <body>
 	<div style="display: contents">%sveltekit.body%</div>

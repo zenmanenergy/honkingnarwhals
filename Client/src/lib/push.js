@@ -33,6 +33,23 @@ export async function refreshDevice() {
 	return (await save(subscription)).success;
 }
 
+// True in the Home Screen app when notifications could be on but are not. A browser tab is never held up,
+// and neither is anyone if the server has no keys or the check itself fails.
+export async function mustTurnOn() {
+	try {
+		if (!isInstalled() || !isSupported()) return false;
+		if (Notification.permission === 'granted') {
+			const registered = await navigator.serviceWorker.getRegistration();
+			if (await registered?.pushManager.getSubscription()) return false;
+		}
+		const status = await fetchPushStatus();
+		return !!(status.success && status.publicKey);
+	} catch (error) {
+		console.error(error);
+		return false;
+	}
+}
+
 // Call straight from a button tap: iPhones only ask for permission in answer to one.
 export async function turnOn(publicKey) {
 	try {

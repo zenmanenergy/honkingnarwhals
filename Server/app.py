@@ -23,6 +23,7 @@ from Task.Task import blueprint as TaskBlueprint
 from Push.Push import blueprint as PushBlueprint
 from User.User import blueprint as UserBlueprint
 from Setup.Setup import blueprint as SetupBlueprint
+from Signup.Signup import blueprint as SignupBlueprint
 from Sprint.Sprint import blueprint as SprintBlueprint
 
 app = Flask(__name__)
@@ -31,6 +32,7 @@ CORS(app)
 app.register_blueprint(AdminBlueprint)
 app.register_blueprint(ChatBlueprint)
 app.register_blueprint(SetupBlueprint)
+app.register_blueprint(SignupBlueprint)
 app.register_blueprint(SprintBlueprint)
 app.register_blueprint(DashboardBlueprint)
 app.register_blueprint(IdeaBlueprint)

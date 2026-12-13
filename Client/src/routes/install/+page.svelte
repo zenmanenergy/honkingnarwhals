@@ -1,5 +1,6 @@
 <script>
 	import { onMount } from 'svelte';
+	import { getMemberToken } from '$lib/memberSession.js';
 	import { detectPhone } from './install.js';
 
 	// Where the Share button usually is, by iPhone browser.
@@ -12,21 +13,23 @@
 
 	let phone = $state({ system: '', browser: '' });
 	let installEvent = $state(null);
+	let signedIn = $state(false);
 
 	async function install() {
-		await installEvent.prompt();
+		const event = installEvent;
 		installEvent = null;
+		window.installOffer = null;
+		await event.prompt();
 	}
 
 	onMount(() => {
 		phone = detectPhone();
-		// Android browsers that can install the app hand us the button to do it.
-		const offer = (event) => {
-			event.preventDefault();
-			installEvent = event;
-		};
-		window.addEventListener('beforeinstallprompt', offer);
-		return () => window.removeEventListener('beforeinstallprompt', offer);
+		signedIn = getMemberToken() !== '';
+		// Android browsers that can install the app hand us the button to do it (caught in app.html).
+		const offer = () => (installEvent = window.installOffer ?? null);
+		offer();
+		window.addEventListener('installoffer', offer);
+		return () => window.removeEventListener('installoffer', offer);
 	});
 </script>
 
@@ -38,6 +41,9 @@
 	<section class="content-section">
 		<div class="container admin-box">
 			<h2>Get the Narwhals app</h2>
+			{#if signedIn && (phone.system === 'ios' || phone.system === 'android')}
+				<p><strong>One more step. On a phone or tablet, the team pages only open in the Home Screen app.</strong></p>
+			{/if}
 
 			{#if phone.system === 'installed'}
 				<p>You are in the app. Sign in, then turn notifications on.</p>
@@ -53,7 +59,7 @@
 					</li>
 					<li>Scroll down and tap Add to Home Screen, then Add.</li>
 					<li>Open Narwhals from your Home Screen and sign in.</li>
-					<li>Tap Get notifications on this device, then Turn on notifications.</li>
+					<li>When it asks, turn on notifications.</li>
 				</ol>
 				<p><small>No Add to Home Screen? Open honkingnarwhals.com/install in Safari instead. Notifications need iOS 16.4 or newer.</small></p>
 			{:else if phone.system === 'android'}
@@ -63,7 +69,7 @@
 				<ol class="steps">
 					<li>{installEvent ? 'Or open' : 'Open'} the browser menu and tap Add to Home screen or Install app.</li>
 					<li>Open Narwhals from your Home screen and sign in.</li>
-					<li>Tap Get notifications on this device, then Turn on notifications.</li>
+					<li>When it asks, turn on notifications.</li>
 				</ol>
 			{:else if phone.system === 'computer'}
 				<p>Point your phone camera at this code.</p>

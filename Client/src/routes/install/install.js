@@ -9,3 +9,6 @@ export function detectPhone() {
 	}
 	return { system: /Android/.test(agent) ? 'android' : 'computer', browser: '' };
 }
+
+// Phones and tablets use the team pages only from the Home Screen app. Computers are left alone.
+export const mustInstall = () => ['ios', 'android'].includes(detectPhone().system);

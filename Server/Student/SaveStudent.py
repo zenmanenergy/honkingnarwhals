@@ -1,7 +1,10 @@
+import json
 import re
 
+from werkzeug.security import generate_password_hash
+
 from Meeting.Clock import Now
-from Notify.Queue import mentor_ids, once, queue
+from Notify.Queue import once, queue
 from _Lib.Database import ConnectToDatabase
 from _Lib.UUID import NewUUID
 
@@ -10,11 +13,7 @@ REQUIRED = {
 	'studentLastName': 'Student Last Name',
 	'studentEmail': 'Student Email',
 	'studentAge': 'Student Age',
-	'studentSchool': 'Student School',
-	'parent1FirstName': 'Parent/Guardian 1 First Name',
-	'parent1LastName': 'Parent/Guardian 1 Last Name',
-	'parent1Email': 'Parent/Guardian 1 Email',
-	'parent1Phone': 'Parent/Guardian 1 Phone'
+	'studentSchool': 'Student School'
 }
 
 # Field name -> maximum length. These names match the form and the database columns.
@@ -28,6 +27,9 @@ FIELDS = {
 EMAIL = re.compile(r'^[^\s@]+@[^\s@]+\.[^\s@]+$')
 MINIMUM_AGE = 11
 MAXIMUM_AGE = 19
+ADULT_AGE = 18
+MINIMUM_PASSWORD = 8
+MAXIMUM_PENDING = 100
 
 
 def validate_student(data):
@@ -45,6 +47,13 @@ def validate_student(data):
 	age = values['studentAge']
 	if not (age.isascii() and age.isdigit()) or not MINIMUM_AGE <= int(age) <= MAXIMUM_AGE:
 		return values, f'Student age must be between {MINIMUM_AGE} and {MAXIMUM_AGE}.'
+	for number, parent in enumerate(('parent1', 'parent2'), 1):
+		entered = [values[f'{parent}{name}'] for name in ('FirstName', 'LastName', 'Email', 'Phone')]
+		needed = number == 1 and int(age) < ADULT_AGE
+		if (needed or any(entered)) and not all(entered[:3]):
+			return values, f'Please give a first name, last name and email for Parent/Guardian {number}.'
+		if needed and not entered[3]:
+			return values, 'Please give a phone number for Parent/Guardian 1.'
 	return values, None
 
 
@@ -66,26 +75,31 @@ def find_or_add_person(cursor, role, first, last, email, phone, age=None, school
 
 
 def save_student(data):
-	"""Validates a signup, then saves the student, the parents and the links between them."""
+	"""Holds a sign-up until an admin approves it, then tells the admins."""
 	values, error = validate_student(data)
+	password = str(data.get('password', ''))
 	if error:
 		return {'success': False, 'message': error}
+	if not MINIMUM_PASSWORD <= len(password) <= 200:
+		return {'success': False, 'message': f'The password needs at least {MINIMUM_PASSWORD} characters.'}
+	values['studentEmail'] = values['studentEmail'].lower()
+	who = (values['studentFirstName'], values['studentLastName'], values['studentEmail'])
 
 	cursor, connection = ConnectToDatabase()
 	try:
-		student_id = find_or_add_person(cursor, 'student', values['studentFirstName'], values['studentLastName'],
-			values['studentEmail'], values['studentPhone'], int(values['studentAge']), values['studentSchool'])
-		for parent in ('parent1', 'parent2'):
-			first, last = values[f'{parent}FirstName'], values[f'{parent}LastName']
-			if not (first or last):
-				continue
-			parent_id = find_or_add_person(cursor, 'parent', first, last, values[f'{parent}Email'], values[f'{parent}Phone'])
-			cursor.execute('SELECT id FROM families WHERE parentId = %s AND studentId = %s', (parent_id, student_id))
-			if parent_id != student_id and not cursor.fetchone():
-				cursor.execute('INSERT INTO families (id, parentId, studentId) VALUES (%s, %s, %s)', (NewUUID('FAM'), parent_id, student_id))
-		# At most one notice an hour, so a burst of forms cannot flood anyone.
-		if once(cursor, f'signup:{Now():%Y-%m-%d %H}'):
-			queue(cursor, mentor_ids(cursor), 'a new sign-up is waiting for approval', '/admin', kind='lead')
+		cursor.execute('SELECT id FROM signups WHERE LOWER(studentFirstName) = LOWER(%s) AND LOWER(studentLastName) = LOWER(%s) AND studentEmail = %s', who)
+		if cursor.fetchone():
+			return {'success': False, 'message': 'That sign-up is already waiting for a mentor to approve it.'}
+		cursor.execute('SELECT COUNT(*) AS total FROM signups')
+		waiting = cursor.fetchone()['total']
+		if waiting >= MAXIMUM_PENDING:
+			return {'success': False, 'message': 'Sign-ups are closed for the moment. Please contact us.'}
+		cursor.execute('INSERT INTO signups (id, studentFirstName, studentLastName, studentEmail, details, passwordHash) VALUES (%s, %s, %s, %s, %s, %s)',
+			(NewUUID('SGN'), *who, json.dumps(values), generate_password_hash(password)))
+		# One notice each, unless they pile up, and then one an hour so a burst of forms cannot flood anyone.
+		if waiting < 5 or once(cursor, f'signup:{Now():%Y-%m-%d %H}'):
+			cursor.execute('SELECT id FROM users WHERE isAdmin = 1')
+			queue(cursor, [row['id'] for row in cursor.fetchall()], 'a new sign-up is waiting for approval', '/approvals', kind='direct')
 		connection.commit()
 		return {'success': True}
 	finally:
