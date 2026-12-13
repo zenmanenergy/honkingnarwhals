@@ -44,7 +44,7 @@
 
 	// Looked up again on every page change, so the menu follows signing in and out.
 	const signedIn = $derived.by(() => page.url.pathname !== '' && getMemberToken() !== '');
-	const links = $derived([...publicLinks, ...(signedIn ? teamLinks : [{ href: '/signin', label: 'Sign In' }])]);
+	const links = $derived(signedIn ? teamLinks : [...publicLinks, { href: '/signin', label: 'Sign In' }]);
 
 	async function leave(event) {
 		event.preventDefault();
