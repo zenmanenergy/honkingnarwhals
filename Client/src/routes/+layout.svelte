@@ -1,6 +1,8 @@
 <script>
 	import '../app.css';
 	import { onMount } from 'svelte';
+	import { goto } from '$app/navigation';
+	import { signOut } from './calendar/calendar.js';
 	import { page } from '$app/state';
 	import { getMemberToken } from '$lib/memberSession.js';
 	import { clearBadge } from '$lib/push.js';
@@ -44,6 +46,13 @@
 	const signedIn = $derived.by(() => page.url.pathname !== '' && getMemberToken() !== '');
 	const links = $derived([...publicLinks, ...(signedIn ? teamLinks : [{ href: '/signin', label: 'Sign In' }])]);
 
+	async function leave(event) {
+		event.preventDefault();
+		menuOpen = false;
+		await signOut();
+		goto('/signin');
+	}
+
 	// Opening the app clears the number on its icon.
 	onMount(() => {
 		const seen = () => document.visibilityState === 'visible' && getMemberToken() && clearBadge();
@@ -68,6 +77,9 @@
 			{#each links as link}
 				<li><a href={link.href} class:active={isActive(page.url.pathname, link.href)} onclick={() => (menuOpen = false)}>{link.label}</a></li>
 			{/each}
+			{#if signedIn}
+				<li><a href="/signin" onclick={leave}>Sign Out</a></li>
+			{/if}
 		</ul>
 	</div>
 </nav>
