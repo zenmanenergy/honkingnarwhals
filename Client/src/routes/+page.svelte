@@ -2,7 +2,11 @@
 	import { onMount } from 'svelte';
 	import { fadeIn } from '$lib/fadeIn.js';
 
+	// YouTube's player loads only when someone presses play.
+	const VIDEO_ID = '_fybREErgyM';
+
 	let isLoading = $state(true);
+	let playing = $state(false);
 
 	onMount(() => {
 		isLoading = false;
@@ -70,7 +74,14 @@
 			<section class="video-section">
 				<div class="container">
 					<div class="video-container">
-						<iframe width="560" height="315" src="https://www.youtube.com/embed/_fybREErgyM" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+						{#if playing}
+							<iframe src="https://www.youtube.com/embed/{VIDEO_ID}?autoplay=1" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+						{:else}
+							<button type="button" class="video-play" aria-label="Play video" onclick={() => (playing = true)}>
+								<img src="https://i.ytimg.com/vi/{VIDEO_ID}/hqdefault.jpg" alt="" loading="lazy">
+								<span aria-hidden="true">▶</span>
+							</button>
+						{/if}
 					</div>
 				</div>
 			</section>

@@ -964,3 +964,11 @@ textarea { width: 100%; padding: 0.75rem; border: 2px solid #e9ecef; border-radi
 .sprint-pick input { width: 1.3rem; height: 1.3rem; flex: none; }
 .how-steps { padding-left: 1.2rem; }
 .how-steps li { margin-bottom: 0.9rem; }
+
+/* Home page video: a picture until it is played */
+.video-container { position: relative; max-width: 800px; margin: 0 auto; aspect-ratio: 16 / 9; background: #000; }
+.video-container iframe, .video-play { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.video-play { padding: 0; background: none; cursor: pointer; }
+.video-play img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.video-play span { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 72px; height: 72px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: rgba(22, 33, 62, 0.85); color: white; font-size: 1.8rem; padding-left: 4px; }
+.video-play:focus-visible { outline: 3px solid #4cc9f0; outline-offset: 3px; }
