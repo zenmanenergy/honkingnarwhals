@@ -11,11 +11,14 @@
 	let menuOpen = $state(false);
 	let scrolled = $state(0);
 
-	const links = [
+	const publicLinks = [
 		{ href: '/', label: 'Home' },
 		{ href: '/about', label: 'About Us' },
 		{ href: '/join', label: 'Join the Team' },
-		{ href: '/sponsor', label: 'Sponsor the Team' },
+		{ href: '/sponsor', label: 'Sponsor the Team' }
+	];
+	// Only shown to someone who is signed in.
+	const teamLinks = [
 		{ href: '/dashboard', label: 'Dashboard' },
 		{ href: '/chat', label: 'Chat' },
 		{ href: '/calendar', label: 'Calendar' },
@@ -36,6 +39,10 @@
 		{ href: '/log', label: 'Log' }
 	];
 	const member = $derived([...tabs.map((tab) => tab.href), '/ideas', '/parts', '/alerts', '/review', '/who', '/sprint'].some((path) => page.url.pathname.startsWith(path)));
+
+	// Looked up again on every page change, so the menu follows signing in and out.
+	const signedIn = $derived.by(() => page.url.pathname !== '' && getMemberToken() !== '');
+	const links = $derived([...publicLinks, ...(signedIn ? teamLinks : [{ href: '/signin', label: 'Sign In' }])]);
 
 	// Opening the app clears the number on its icon.
 	onMount(() => {
@@ -65,7 +72,7 @@
 	</div>
 </nav>
 
-<div class:member>
+<div class:member={member && signedIn}>
 {@render children()}
 
 {#if !page.url.pathname.startsWith('/chat')}
@@ -79,7 +86,7 @@
 {/if}
 </div>
 
-{#if member}
+{#if member && signedIn}
 	<nav class="tabbar" aria-label="Team pages">
 		{#each tabs as tab}
 			<a href={tab.href} class:active={isActive(page.url.pathname, tab.href)}>{tab.label}</a>
