@@ -31,7 +31,15 @@ def get_signups(authorization):
 				people.append({'role': role, 'name': f'{first} {last}', 'email': email, 'phone': values[f'{prefix}Phone'],
 					'existing': bool(account_for(cursor, first, last, email))})
 			signups.append({'id': row['id'], 'age': values['studentAge'], 'school': values['studentSchool'], 'createdAt': str(row['createdAt']), 'people': people})
+		cursor.execute('SELECT familyRequests.id, familyRequests.kind, familyRequests.details, users.firstName, users.lastName '
+			'FROM familyRequests JOIN users ON users.id = familyRequests.studentId ORDER BY familyRequests.createdAt')
+		changes = []
+		for row in cursor.fetchall():
+			parent = json.loads(row['details'])
+			changes.append({'id': row['id'], 'kind': row['kind'], 'student': f"{row['firstName']} {row['lastName']}",
+				'name': f"{parent['firstName']} {parent['lastName']}", 'email': parent['email'], 'phone': parent['phone'],
+				'existing': row['kind'] == 'add' and bool(account_for(cursor, parent['firstName'], parent['lastName'], parent['email']))})
 		cursor.execute("SELECT id, firstName, lastName, email, phone FROM users WHERE canSignIn = 1 AND passwordHash IS NULL AND email <> '' AND isAdmin = 0 ORDER BY lastName, firstName")
-		return {'success': True, 'signups': signups, 'noPassword': cursor.fetchall() or []}
+		return {'success': True, 'changes': changes, 'signups': signups, 'noPassword': cursor.fetchall() or []}
 	finally:
 		connection.close()

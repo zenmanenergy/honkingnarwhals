@@ -3,7 +3,7 @@ from _Lib.Database import ConnectToDatabase
 from _Lib.LoggedOut import LoggedOut
 
 # Never select passwordHash into anything sent to the browser.
-USER_COLUMNS = 'id, firstName, lastName, email, phone, age, school, isStudent, isParent, isMentor, isAdmin, canSignIn, isScreened, usuallyFridays, createdAt'
+USER_COLUMNS = 'id, firstName, lastName, email, phone, address, age, school, isStudent, isParent, isMentor, isAdmin, canSignIn, isScreened, usuallyFridays, createdAt'
 ROLES = {'student': 'isStudent', 'parent': 'isParent', 'mentor': 'isMentor', 'admin': 'isAdmin'}
 
 

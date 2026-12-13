@@ -36,7 +36,7 @@
 	onMount(() => {
 		if (!getMemberToken()) return goto('/signin');
 		load().then(() => (isLoading = false));
-		fetchSignups().then((result) => (pending = result.success ? result.signups.length : null));
+		fetchSignups().then((result) => (pending = result.success ? result.signups.length + result.changes.length : null));
 		fetchChannels().then((result) => (unread = result.success ? [...result.channels, ...result.private.filter((item) => item.mine)].reduce((sum, item) => sum + item.unread, 0) : 0));
 		refreshDevice().then((on) => (needsSetup = !on && (isSupported() || isIphone())));
 	});

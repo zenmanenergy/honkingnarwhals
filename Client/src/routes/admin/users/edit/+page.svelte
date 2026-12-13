@@ -115,6 +115,11 @@
 							</div>
 						</div>
 
+						<div class="form-group">
+							<label for="address">Address</label>
+							<input id="address" bind:value={user.address} maxlength="300">
+						</div>
+
 						<fieldset class="role-boxes">
 							<legend>Roles</legend>
 							<label><input type="checkbox" bind:checked={user.isStudent}> Student</label>

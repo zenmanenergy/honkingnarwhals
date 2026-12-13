@@ -5,6 +5,7 @@ CREATE TABLE IF NOT EXISTS users (
 	lastName VARCHAR(100) NOT NULL DEFAULT '',
 	email VARCHAR(255) NOT NULL DEFAULT '',
 	phone VARCHAR(30) NOT NULL DEFAULT '',
+	address VARCHAR(300) NOT NULL DEFAULT '',
 	age TINYINT UNSIGNED NULL,
 	school VARCHAR(200) NOT NULL DEFAULT '',
 	isStudent TINYINT NOT NULL DEFAULT 0,
@@ -350,4 +351,16 @@ CREATE TABLE IF NOT EXISTS avatars (
 	image MEDIUMTEXT NOT NULL,
 	version BIGINT NOT NULL,
 	FOREIGN KEY (userId) REFERENCES users(id) ON DELETE CASCADE
+) DEFAULT CHARSET=utf8mb4;
+
+-- A student asking to add or remove a parent. A linked parent can read private chats, so an admin decides.
+CREATE TABLE IF NOT EXISTS familyRequests (
+	id CHAR(39) NOT NULL PRIMARY KEY,
+	studentId CHAR(39) NOT NULL,
+	kind VARCHAR(6) NOT NULL,
+	parentId CHAR(39) NULL,
+	details TEXT NOT NULL,
+	createdAt DATETIME NOT NULL DEFAULT (UTC_TIMESTAMP()),
+	FOREIGN KEY (studentId) REFERENCES users(id) ON DELETE CASCADE,
+	FOREIGN KEY (parentId) REFERENCES users(id) ON DELETE CASCADE
 ) DEFAULT CHARSET=utf8mb4;

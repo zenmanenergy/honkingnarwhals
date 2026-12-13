@@ -2,7 +2,7 @@ import { adminFetch } from '$lib/adminFetch.js';
 
 export function emptyUser() {
 	return {
-		id: '', firstName: '', lastName: '', email: '', phone: '', age: '', school: '',
+		id: '', firstName: '', lastName: '', email: '', phone: '', address: '', age: '', school: '',
 		isStudent: false, isParent: false, isMentor: false, isAdmin: false, canSignIn: false, isScreened: false, usuallyFridays: false, skills: []
 	};
 }

@@ -3,11 +3,12 @@
 	import { goto } from '$app/navigation';
 	import { getMemberToken } from '$lib/memberSession.js';
 	import { getToken } from '$lib/session.js';
-	import { approve, fetchSignups, mailHref, makeLink, reject, textHref } from './approvals.js';
+	import { approve, approveChange, fetchSignups, mailHref, makeLink, reject, rejectChange, textHref } from './approvals.js';
 
 	let isLoading = $state(true);
 	let signups = $state([]);
 	let noPassword = $state([]);
+	let changes = $state([]);
 	let links = $state({});
 	let busy = $state(false);
 	let errorMessage = $state('');
@@ -17,6 +18,7 @@
 		if (result.success) {
 			signups = result.signups;
 			noPassword = result.noPassword;
+			changes = result.changes;
 		} else errorMessage = result.message;
 	}
 
@@ -25,6 +27,15 @@
 		errorMessage = '';
 		busy = true;
 		const result = await action(signup.id);
+		if (!result.success) errorMessage = result.message;
+		await load();
+		busy = false;
+	}
+
+	async function decideChange(action, change) {
+		errorMessage = '';
+		busy = true;
+		const result = await action(change.id);
 		if (!result.success) errorMessage = result.message;
 		await load();
 		busy = false;
@@ -71,6 +82,22 @@
 				{:else}
 					<p>Nothing is waiting.</p>
 				{/each}
+
+				{#if changes.length}
+					<h3>Family changes</h3>
+					{#each changes as change (change.id)}
+						<div class="student-card">
+							<p><strong>{change.student}</strong> asks to {change.kind === 'add' ? 'add' : 'remove'} a parent:<br>
+								{change.name}<br>{change.email} {change.phone}
+								{#if change.existing}<br><strong>Already on the site. Check this is really them.</strong>{/if}
+							</p>
+							<div class="task-buttons">
+								<button class="primary" disabled={busy} onclick={() => decideChange(approveChange, change)}>Approve</button>
+								<button disabled={busy} onclick={() => decideChange(rejectChange, change)}>Reject</button>
+							</div>
+						</div>
+					{/each}
+				{/if}
 
 				{#if noPassword.length}
 					<h3>Needs a password</h3>
