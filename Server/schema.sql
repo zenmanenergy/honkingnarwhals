@@ -342,3 +342,12 @@ CREATE TABLE IF NOT EXISTS passwordLinks (
 	expiresAt DATETIME NOT NULL,
 	FOREIGN KEY (userId) REFERENCES users(id) ON DELETE CASCADE
 ) DEFAULT CHARSET=utf8mb4;
+
+-- Small profile pictures, shown in chat. One each, stored as a data URL.
+CREATE TABLE IF NOT EXISTS avatars (
+	id CHAR(39) NOT NULL PRIMARY KEY,
+	userId CHAR(39) NOT NULL UNIQUE,
+	image MEDIUMTEXT NOT NULL,
+	version BIGINT NOT NULL,
+	FOREIGN KEY (userId) REFERENCES users(id) ON DELETE CASCADE
+) DEFAULT CHARSET=utf8mb4;

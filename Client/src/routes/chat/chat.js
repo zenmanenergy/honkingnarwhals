@@ -9,6 +9,8 @@ export const moderate = (id, action) => memberFetch(`/api/chat/moderate?${new UR
 export const setChannelMute = (channel, muted) =>
 	memberFetch(`/api/push/mute?${new URLSearchParams({ kind: `c-${channel}`, on: muted ? '1' : '' })}`);
 
+export const fetchPictures = (ids) => memberFetch(`/api/avatars?${new URLSearchParams({ ids: ids.join(',') })}`);
+
 // sentAt is in microseconds.
 export const dayOf = (message) => new Date(message.sentAt / 1000).toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' });
 export const timeOf = (message) => new Date(message.sentAt / 1000).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });

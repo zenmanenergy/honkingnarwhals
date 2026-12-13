@@ -1,8 +1,9 @@
 <script>
 	import { onMount, tick } from 'svelte';
 	import { goto } from '$app/navigation';
+	import Avatar from '$lib/Avatar.svelte';
 	import { getMemberToken } from '$lib/memberSession.js';
-	import { dayOf, fetchChannels, fetchMessages, fetchSeen, merge, moderate, sendChat, setChannelMute, timeOf } from './chat.js';
+	import { dayOf, fetchChannels, fetchMessages, fetchPictures, fetchSeen, merge, moderate, sendChat, setChannelMute, timeOf } from './chat.js';
 
 	const EVERY = 4000;
 
@@ -23,6 +24,8 @@
 	let errorMessage = $state('');
 	let notice = $state('');
 	let end = $state();
+	// Each picture is fetched once, and again only when that person changes it.
+	let pictures = $state({});
 
 	// A new private chat has no messages yet, so it is only in the list of people.
 	const channel = $derived(
@@ -55,6 +58,14 @@
 		lead = result.lead;
 	}
 
+	async function loadPictures() {
+		const wanted = new Map(messages.filter((item) => item.picture && pictures[item.from]?.version !== item.picture).map((item) => [item.from, item.picture]));
+		if (!wanted.size) return;
+		const result = await fetchPictures([...wanted.keys()]);
+		if (!result.success) return;
+		for (const [id, version] of wanted) pictures[id] = { version, image: result.pictures[id] ?? '' };
+	}
+
 	async function refresh(scroll = false) {
 		const asked = current;
 		const follow = scroll || atBottom();
@@ -68,6 +79,7 @@
 		const newest = messages.at(-1)?.id;
 		if (!messages.length) more = result.more;
 		messages = merge(messages, result.messages);
+		loadPictures();
 		if (follow && (scroll || messages.at(-1)?.id !== newest)) toBottom();
 	}
 
@@ -102,6 +114,7 @@
 		if (asked !== current || !result.success) return;
 		more = result.more;
 		messages = merge(messages, result.messages);
+		loadPictures();
 	}
 
 	async function send(event) {
@@ -232,27 +245,32 @@
 					{:else}
 						<p><small>{current === 'all' ? 'Mentors post here.' : 'Everyone in this channel sees this.'}</small></p>
 					{/if}
+					<p><a href="/pictures">My picture</a></p>
 					<p><button type="button" class="link-button" onclick={mute}>{channel.muted ? 'Notifications are off - turn on' : 'Turn off notifications'}</button></p>
 					{#if more}<p><button type="button" class="link-button" onclick={earlier}>Show earlier messages</button></p>{/if}
 
 					{#each messages as message, i (message.id)}
 						{#if i === 0 || dayOf(message) !== dayOf(messages[i - 1])}<p class="chat-day">{dayOf(message)}</p>{/if}
-						<div class="bubble" class:student={message.mine} class:claude={!message.mine}>
-							{#if message.removed}
-								<em>Message removed</em>
-							{:else}
-								<button type="button" class="chat-message" onclick={() => (chosen = chosen === message.id ? '' : message.id)}>
-									{#if !message.mine}<strong>{message.name}{message.mentor ? ' (mentor)' : ''}</strong><br>{/if}
-									<span class="chat-body">{message.body}</span>
-									<small>{timeOf(message)}</small>
-								</button>
-								{#if chosen === message.id}
-									<div class="task-buttons">
-										{#if message.canRemove}<button type="button" onclick={() => act(message, 'remove')}>Remove</button>{/if}
-										{#if !message.mine}<button type="button" onclick={() => act(message, 'report')}>Report</button>{/if}
-									</div>
+						<div class="chat-row" class:mine={message.mine}>
+							<!-- A message without a picture now has none, even if one was fetched earlier. -->
+							<Avatar id={message.from} name={message.name} image={message.picture ? pictures[message.from]?.image : ''} />
+							<div class="bubble" class:student={message.mine} class:claude={!message.mine}>
+								{#if message.removed}
+									<em>Message removed</em>
+								{:else}
+									<button type="button" class="chat-message" onclick={() => (chosen = chosen === message.id ? '' : message.id)}>
+										<strong>{message.name}{message.mentor ? ' (mentor)' : ''}</strong><br>
+										<span class="chat-body">{message.body}</span>
+										<small>{timeOf(message)}</small>
+									</button>
+									{#if chosen === message.id}
+										<div class="task-buttons">
+											{#if message.canRemove}<button type="button" onclick={() => act(message, 'remove')}>Remove</button>{/if}
+											{#if !message.mine}<button type="button" onclick={() => act(message, 'report')}>Report</button>{/if}
+										</div>
+									{/if}
 								{/if}
-							{/if}
+							</div>
 						</div>
 					{:else}
 						<p>No messages yet.</p>

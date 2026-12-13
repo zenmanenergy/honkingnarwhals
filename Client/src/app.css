@@ -972,3 +972,15 @@ textarea { width: 100%; padding: 0.75rem; border: 2px solid #e9ecef; border-radi
 .video-play img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .video-play span { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 72px; height: 72px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: rgba(22, 33, 62, 0.85); color: white; font-size: 1.8rem; padding-left: 4px; }
 .video-play:focus-visible { outline: 3px solid #4cc9f0; outline-offset: 3px; }
+
+/* Chat pictures */
+.avatar { display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: center; border-radius: 50%; object-fit: cover; color: white; font-size: 0.8rem; font-weight: 700; }
+.chat-row { display: flex; gap: 0.5rem; align-items: flex-end; margin: 0.5rem 0; }
+.chat-row.mine { flex-direction: row-reverse; }
+.chat-row .bubble { margin: 0; min-width: 0; max-width: calc(100% - 44px); }
+.member .chat-row .bubble { max-width: calc(100% - 44px); }
+.chat-row.mine .bubble.student { margin-left: 0; }
+.avatar-preview { width: 128px; height: 128px; border-radius: 50%; }
+.picture-row { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.5rem; }
+.picture-row span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.picture-row button { min-height: 44px; padding: 0.5rem 0.9rem; font: inherit; color: #16213e; background: white; border: 1px solid #16213e; border-radius: 6px; cursor: pointer; }

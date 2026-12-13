@@ -8,6 +8,7 @@ from flask_cors import CORS, cross_origin
 load_dotenv()
 
 from Admin.Admin import blueprint as AdminBlueprint
+from Avatar.Avatar import blueprint as AvatarBlueprint
 from Chat.Chat import blueprint as ChatBlueprint
 from Dashboard.Dashboard import blueprint as DashboardBlueprint
 from Idea.Idea import blueprint as IdeaBlueprint
@@ -30,6 +31,7 @@ app = Flask(__name__)
 app.config['MAX_CONTENT_LENGTH'] = 64 * 1024
 CORS(app)
 app.register_blueprint(AdminBlueprint)
+app.register_blueprint(AvatarBlueprint)
 app.register_blueprint(ChatBlueprint)
 app.register_blueprint(SetupBlueprint)
 app.register_blueprint(SignupBlueprint)
