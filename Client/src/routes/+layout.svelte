@@ -6,6 +6,7 @@
 	import { mustInstall } from './install/install.js';
 	import { page } from '$app/state';
 	import { getMemberToken } from '$lib/memberSession.js';
+	import { VIEWS, fetchMe, switchView } from '$lib/viewAs.js';
 	import { clearBadge, mustTurnOn } from '$lib/push.js';
 	import { isActive } from '$lib/nav.js';
 	import { CONTACT_EMAIL } from '$lib/config.js';
@@ -47,6 +48,16 @@
 	// Looked up again on every page change, so the menu follows signing in and out.
 	const signedIn = $derived.by(() => page.url.pathname !== '' && getMemberToken() !== '');
 	const links = $derived(signedIn ? teamLinks : [...publicLinks, { href: '/signin', label: 'Sign In' }]);
+
+	// The role an admin is looking through, or '' for themselves.
+	let viewing = $state('');
+	$effect(() => {
+		if (!signedIn) {
+			viewing = '';
+			return;
+		}
+		fetchMe().then((result) => (viewing = result.success ? result.member.viewAs : ''));
+	});
 
 	async function leave(event) {
 		event.preventDefault();
@@ -101,6 +112,12 @@
 </nav>
 
 <div class:member={member && signedIn}>
+{#if viewing}
+	<div class="viewing" role="status">
+		<span>Viewing as {VIEWS.find(([value]) => value === viewing)?.[1]}. What you tap is saved under your name.</span>
+		<button type="button" onclick={() => switchView('')}>Back to admin</button>
+	</div>
+{/if}
 {@render children()}
 
 {#if !page.url.pathname.startsWith('/chat')}

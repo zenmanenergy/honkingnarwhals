@@ -5,6 +5,7 @@ from _Lib.Debugger import Debugger
 from Admin.LogoutAdmin import logout_admin as end_session
 from Member.GetMember import get_me
 from Member.SignIn import sign_in
+from Member.SwitchView import switch_view
 
 blueprint = Blueprint('Member', __name__)
 
@@ -29,6 +30,18 @@ def GetMe():
 	try:
 		authorization = request.headers.get('Authorization', '')
 		result = get_me(authorization)
+		return jsonify(result)
+	except Exception as e:
+		return Debugger(e)
+
+
+@blueprint.route('/api/member/view', methods=['GET'])
+@cross_origin()
+def SwitchView():
+	try:
+		authorization = request.headers.get('Authorization', '')
+		view = request.args.get('view', '')
+		result = switch_view(authorization, view)
 		return jsonify(result)
 	except Exception as e:
 		return Debugger(e)

@@ -2,6 +2,7 @@
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { getMemberToken } from '$lib/memberSession.js';
+	import { VIEWS, switchView } from '$lib/viewAs.js';
 	import { isIphone, isSupported, refreshDevice } from '$lib/push.js';
 	import { fetchSignups } from '../approvals/approvals.js';
 	import { fetchChannels } from '../chat/chat.js';
@@ -55,6 +56,15 @@
 				{#if errorMessage}<p class="form-error" role="alert">{errorMessage}</p>{/if}
 				{#if data}
 					<h2>Hi {data.member.firstName}</h2>
+					{#if data.member.canSwitch}
+						<p class="rsvp-row">
+							<span>View as</span>
+							{#each VIEWS as [value, label]}
+								<button class:chosen={data.member.viewAs === value} aria-pressed={data.member.viewAs === value}
+									onclick={() => run(switchView(value))}>{label}</button>
+							{/each}
+						</p>
+					{/if}
 					{#if pending !== null}
 						<p><a href="/approvals">Sign-ups{pending ? ` - ${pending} waiting for approval` : ''}</a></p>
 					{/if}

@@ -10,6 +10,8 @@ def not_approver(authorization):
 	member = get_member(authorization)
 	if not member:
 		return LoggedOut()
+	if member['viewAs']:
+		return {'success': False, 'message': 'Switch back to admin first.'}
 	cursor, connection = ConnectToDatabase()
 	try:
 		cursor.execute('SELECT isAdmin FROM users WHERE id = %s', (member['id'],))

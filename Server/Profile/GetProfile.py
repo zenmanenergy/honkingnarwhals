@@ -25,6 +25,8 @@ def get_profile(authorization):
 		for row in cursor.fetchall():
 			details = json.loads(row['details'])
 			requests.append({'id': row['id'], 'kind': row['kind'], 'name': f"{details['firstName']} {details['lastName']}"})
+		if member['viewAs']:
+			person.update({flag: member[flag] for flag in ('isStudent', 'isParent', 'isMentor', 'isAdmin')})
 		return {'success': True, 'requests': requests, 'person': person, 'parents': parents, 'children': children, 'picture': picture['image'] if picture else ''}
 	finally:
 		connection.close()
