@@ -98,8 +98,7 @@ Run `bash deploy.sh` first so the new Python package is installed. Then:
 4. The server must be able to reach the push services over HTTPS (port 443), including
    `*.push.apple.com`.
 
-If the database already had the earlier tables, load `schema.sql` again. It only adds what is
-missing. The old `telegram...`, `outbox` and `loginLinks` tables are no longer used.
+`deploy.sh` keeps the database up to date on every run. See `Server/migrations/README.md`.
 
 Held and timed notifications need the timer from the Claude section above.
 

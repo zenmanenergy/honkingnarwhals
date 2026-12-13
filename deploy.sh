@@ -30,6 +30,9 @@ npm install --no-audit --no-fund
 npm run build
 cd ..
 
+echo "== Database =="
+bash Server/Migrate.sh
+
 echo "== Restart =="
 if ! systemctl cat "$SERVICE" >/dev/null 2>&1; then
 	echo "Built, but the $SERVICE service is not installed. See docs/DEV-SETUP.md (dev) or docs/SETUP.md (live)." >&2
