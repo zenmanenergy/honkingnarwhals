@@ -15,6 +15,7 @@ const TEAM_PAGES = [
 	{ href: '/parts', label: 'Parts', roles: ['student', 'mentor'] },
 	{ href: '/who', label: 'Who has the app', roles: ['mentor'] },
 	{ href: '/review', label: "Claude's suggestions", roles: ['mentor'] },
+	{ href: '/admin/users', label: 'Users', roles: ['admin'] },
 	{ href: '/approvals', label: 'Sign-ups', roles: ['admin'] },
 	{ href: '/profile', label: 'My profile' },
 	{ href: '/alerts', label: 'Notifications' }

@@ -987,6 +987,9 @@ textarea { width: 100%; padding: 0.75rem; border: 2px solid #e9ecef; border-radi
 .profile-head { display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem; }
 .profile-head .avatar { font-size: 1.8rem; }
 
-/* An admin's role picker, in the header so that it takes no room of its own. Yellow while viewing as someone else. */
-.view-as { margin-left: auto; margin-right: 0.5rem; padding: 0.25rem 0.4rem; font: inherit; color: white; background: #16213e; border: 1px solid #00d4ff; border-radius: 6px; }
-.view-as.on { color: #1a1a2e; background: #ffd54f; border-color: #ffd54f; font-weight: 700; }
+/* An admin's role picker, first in the menu. The menu button turns yellow while viewing as someone else. */
+.view-as { text-align: center; }
+.view-as label { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.25rem 0; color: #aaa; }
+.view-as select { padding: 0.25rem 0.5rem; font: inherit; color: white; background: #16213e; border: 1px solid #00d4ff; border-radius: 6px; }
+.view-as select.viewing { color: #1a1a2e; background: #ffd54f; border-color: #ffd54f; font-weight: 700; }
+.menu-toggle.viewing { color: #ffd54f; }

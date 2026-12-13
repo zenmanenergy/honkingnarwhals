@@ -1,6 +1,7 @@
 <script>
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
+	import { getToken } from '$lib/session.js';
 	import { PAGE_SIZE, fetchUsers, logout, roleNames } from './users.js';
 
 	let isLoading = $state(true);
@@ -57,9 +58,7 @@
 					</select>
 					<button type="submit">Search</button>
 					<button type="button" onclick={() => goto('/admin/users/edit')}>Add User</button>
-					<button type="button" onclick={() => goto('/approvals')}>Sign-ups</button>
-					<button type="button" onclick={() => goto('/calendar')}>Calendar</button>
-					<button type="button" onclick={signOut}>Log Out</button>
+					{#if getToken()}<button type="button" onclick={signOut}>Log Out</button>{/if}
 				</form>
 
 				{#if errorMessage}

@@ -30,7 +30,7 @@
 		{ href: '/calendar', label: 'Calendar' },
 		{ href: '/log', label: 'Log' }
 	];
-	const member = $derived([...tabs.map((tab) => tab.href), '/ideas', '/parts', '/alerts', '/review', '/who', '/sprint', '/approvals', '/pictures', '/profile'].some((path) => page.url.pathname.startsWith(path)));
+	const member = $derived([...tabs.map((tab) => tab.href), '/ideas', '/parts', '/alerts', '/review', '/who', '/sprint', '/approvals', '/pictures', '/profile', '/admin/users'].some((path) => page.url.pathname.startsWith(path)));
 
 	// Looked up again on every page change, so the menu follows signing in and out.
 	const signedIn = $derived.by(() => page.url.pathname !== '' && getMemberToken() !== '');
@@ -87,17 +87,21 @@
 			<h1>Honking Narwhals</h1>
 			<p class="team-number">FIRST Robotics Team 9214</p>
 		</div>
-		{#if canSwitch}
-			<select class="view-as" class:on={viewing} aria-label="View as" value={viewing} onchange={(event) => switchView(event.currentTarget.value)}>
-				{#each VIEWS as [value, label]}
-					<option {value}>{label}</option>
-				{/each}
-			</select>
-		{/if}
-		<button class="menu-toggle" aria-label="Menu" onclick={() => (menuOpen = !menuOpen)}>
+		<button class="menu-toggle" class:viewing aria-label="Menu" onclick={() => (menuOpen = !menuOpen)}>
 			<span>{menuOpen ? '✕' : '☰'}</span>
 		</button>
 		<ul class="nav-menu" class:active={menuOpen}>
+			{#if canSwitch}
+				<li class="view-as">
+					<label>View as
+						<select class:viewing value={viewing} onchange={(event) => switchView(event.currentTarget.value)}>
+							{#each VIEWS as [value, label]}
+								<option {value}>{label}</option>
+							{/each}
+						</select>
+					</label>
+				</li>
+			{/if}
 			{#each links as link}
 				<li><a href={link.href} class:active={isActive(page.url.pathname, link.href)} onclick={() => (menuOpen = false)}>{link.label}</a></li>
 			{/each}

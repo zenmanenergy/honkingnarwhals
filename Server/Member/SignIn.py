@@ -18,7 +18,7 @@ def failed(message, **more):
 
 def sign_in(email, password, new_password=''):
 	"""Checks the password and starts a session. A temporary password must be replaced first.
-	A member session never has admin rights. An admin who is not set up as a member gets an admin session."""
+	An admin keeps admin rights either way. One who is not set up as a member gets an admin session."""
 	email = email.strip().lower()
 	cursor, connection = ConnectToDatabase()
 	try:

@@ -17,7 +17,7 @@ def get_member(authorization):
 	cursor, connection = ConnectToDatabase()
 	try:
 		cursor.execute(
-			f"SELECT {PERSON}, CASE WHEN sessions.kind = 'admin' AND users.isAdmin = 1 THEN 1 ELSE 0 END AS isAdmin, users.isAdmin AS canSwitch, sessions.viewAs "
+			f"SELECT {PERSON}, users.isAdmin, users.isAdmin AS canSwitch, sessions.viewAs "
 			'FROM sessions JOIN users ON users.id = sessions.userId '
 			'WHERE sessions.tokenHash = %s AND sessions.expiresAt > UTC_TIMESTAMP() '
 			"AND ((sessions.kind = 'member' AND users.canSignIn = 1) OR (sessions.kind = 'admin' AND users.isAdmin = 1))",

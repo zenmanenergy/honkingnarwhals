@@ -58,7 +58,7 @@
 				{#if data}
 					<h2>Hi {data.member.firstName}</h2>
 					{#if pending !== null}
-						<p><a href="/approvals">Sign-ups{pending ? ` - ${pending} waiting for approval` : ''}</a></p>
+						<p><a href="/admin/users">Users</a>{' - '}<a href="/approvals">Sign-ups{pending ? ` (${pending} waiting)` : ''}</a></p>
 					{/if}
 					{#if onTeam && data.sprint?.active}
 						<a class="sprint-goal" href="/sprint">
@@ -157,7 +157,7 @@
 						<p><a href="/review">Claude's suggestions</a></p>
 					{/if}
 
-					<p>{#if onTeam}<a href="/parts">Parts</a> - {/if}<a href="/alerts">Notifications</a></p>
+					<p>{#if onTeam}<a href="/parts">Parts</a>{' - '}{/if}<a href="/alerts">Notifications</a></p>
 				{/if}
 			</div>
 		</section>

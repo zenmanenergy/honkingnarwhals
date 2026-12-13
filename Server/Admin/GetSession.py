@@ -20,13 +20,15 @@ def renew(cursor, connection, token_hash):
 
 
 def get_session(authorization):
-	"""Returns the session row if the token is valid and not expired, otherwise None."""
+	"""The session, if the token belongs to an admin: signed in at /admin, or signed in the ordinary way
+	and not currently viewing the site as another role. Otherwise None."""
 	token_hash = hash_token(authorization)
 	if not token_hash:
 		return None
 	cursor, connection = ConnectToDatabase()
 	try:
-		cursor.execute("SELECT sessions.id, sessions.userId FROM sessions JOIN users ON users.id = sessions.userId WHERE sessions.tokenHash = %s AND sessions.expiresAt > UTC_TIMESTAMP() AND users.isAdmin = 1 AND sessions.kind = 'admin'", (token_hash,))
+		cursor.execute("SELECT sessions.id, sessions.userId FROM sessions JOIN users ON users.id = sessions.userId WHERE sessions.tokenHash = %s AND sessions.expiresAt > UTC_TIMESTAMP() AND users.isAdmin = 1 "
+			"AND (sessions.kind = 'admin' OR (sessions.kind = 'member' AND users.canSignIn = 1 AND sessions.viewAs = ''))", (token_hash,))
 		session = cursor.fetchone()
 		if session:
 			renew(cursor, connection, token_hash)
