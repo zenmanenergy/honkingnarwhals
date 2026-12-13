@@ -2,7 +2,6 @@
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { getMemberToken } from '$lib/memberSession.js';
-	import { VIEWS, switchView } from '$lib/viewAs.js';
 	import { isIphone, isSupported, refreshDevice } from '$lib/push.js';
 	import { fetchSignups } from '../approvals/approvals.js';
 	import { fetchChannels } from '../chat/chat.js';
@@ -17,6 +16,8 @@
 	// Admins only; anyone else is told no and sees nothing.
 	let pending = $state(null);
 
+	// Parents who are not also students or mentors do not work from the sprint or order parts.
+	const onTeam = $derived(!!(data?.member.isStudent || data?.lead));
 	// Who this person can answer for: themselves and their children.
 	const people = $derived(data ? [{ id: data.member.id, firstName: 'Me' }, ...data.member.children] : []);
 	const needsNothing = $derived(data?.lead && !['flags', 'stuck', 'check', 'toConfirm', 'parts'].some((key) => data.lead[key].length));
@@ -56,19 +57,10 @@
 				{#if errorMessage}<p class="form-error" role="alert">{errorMessage}</p>{/if}
 				{#if data}
 					<h2>Hi {data.member.firstName}</h2>
-					{#if data.member.canSwitch}
-						<p class="rsvp-row">
-							<span>View as</span>
-							{#each VIEWS as [value, label]}
-								<button class:chosen={data.member.viewAs === value} aria-pressed={data.member.viewAs === value}
-									onclick={() => run(switchView(value))}>{label}</button>
-							{/each}
-						</p>
-					{/if}
 					{#if pending !== null}
 						<p><a href="/approvals">Sign-ups{pending ? ` - ${pending} waiting for approval` : ''}</a></p>
 					{/if}
-					{#if data.sprint?.active}
+					{#if onTeam && data.sprint?.active}
 						<a class="sprint-goal" href="/sprint">
 							<small>Sprint goal - {daysText(data.sprint.daysLeft)}</small>
 							<strong>{data.sprint.goal}</strong>
@@ -77,7 +69,7 @@
 					{:else if data.lead}
 						<div class="dash-list"><a href="/sprint">Start the next sprint</a></div>
 					{/if}
-					{#if data.sprint?.askRetro}
+					{#if onTeam && data.sprint?.askRetro}
 						<div class="dash-list"><a href="/sprint">Two quick questions about this sprint</a></div>
 					{/if}
 					{#if unread}
@@ -165,7 +157,7 @@
 						<p><a href="/review">Claude's suggestions</a></p>
 					{/if}
 
-					<p><a href="/parts">Parts</a> - <a href="/alerts">Notifications</a></p>
+					<p>{#if onTeam}<a href="/parts">Parts</a> - {/if}<a href="/alerts">Notifications</a></p>
 				{/if}
 			</div>
 		</section>

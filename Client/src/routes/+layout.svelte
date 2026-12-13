@@ -8,7 +8,7 @@
 	import { getMemberToken } from '$lib/memberSession.js';
 	import { VIEWS, fetchMe, switchView } from '$lib/viewAs.js';
 	import { clearBadge, mustTurnOn } from '$lib/push.js';
-	import { isActive } from '$lib/nav.js';
+	import { isActive, teamLinks } from '$lib/nav.js';
 	import { CONTACT_EMAIL } from '$lib/config.js';
 
 	let { children } = $props();
@@ -20,19 +20,6 @@
 		{ href: '/about', label: 'About Us' },
 		{ href: '/join', label: 'Join the Team' },
 		{ href: '/sponsor', label: 'Sponsor the Team' }
-	];
-	// Only shown to someone who is signed in.
-	const teamLinks = [
-		{ href: '/dashboard', label: 'Dashboard' },
-		{ href: '/chat', label: 'Chat' },
-		{ href: '/calendar', label: 'Calendar' },
-		{ href: '/tasks', label: 'Tasks' },
-		{ href: '/sprint', label: 'Sprint' },
-		{ href: '/log', label: 'Log' },
-		{ href: '/ideas', label: 'Ideas' },
-		{ href: '/parts', label: 'Parts' },
-		{ href: '/profile', label: 'My profile' },
-		{ href: '/alerts', label: 'Notifications' }
 	];
 
 	// The pages people use at the shop, shown as tabs at the bottom of a phone.
@@ -47,16 +34,19 @@
 
 	// Looked up again on every page change, so the menu follows signing in and out.
 	const signedIn = $derived.by(() => page.url.pathname !== '' && getMemberToken() !== '');
-	const links = $derived(signedIn ? teamLinks : [...publicLinks, { href: '/signin', label: 'Sign In' }]);
 
-	// The role an admin is looking through, or '' for themselves.
-	let viewing = $state('');
+	// Who is signed in, and as which role. Decides what the menu holds.
+	let me = $state(null);
+	const canSwitch = $derived(!!me?.canSwitch);
+	// Admins can look at the site as another role. '' is themselves.
+	const viewing = $derived(me?.viewAs ?? '');
+	const links = $derived(signedIn ? teamLinks(me) : [...publicLinks, { href: '/signin', label: 'Sign In' }]);
 	$effect(() => {
 		if (!signedIn) {
-			viewing = '';
+			me = null;
 			return;
 		}
-		fetchMe().then((result) => (viewing = result.success ? result.member.viewAs : ''));
+		fetchMe().then((result) => (me = result.success ? result.member : null));
 	});
 
 	async function leave(event) {
@@ -97,6 +87,13 @@
 			<h1>Honking Narwhals</h1>
 			<p class="team-number">FIRST Robotics Team 9214</p>
 		</div>
+		{#if canSwitch}
+			<select class="view-as" class:on={viewing} aria-label="View as" value={viewing} onchange={(event) => switchView(event.currentTarget.value)}>
+				{#each VIEWS as [value, label]}
+					<option {value}>{label}</option>
+				{/each}
+			</select>
+		{/if}
 		<button class="menu-toggle" aria-label="Menu" onclick={() => (menuOpen = !menuOpen)}>
 			<span>{menuOpen ? '✕' : '☰'}</span>
 		</button>
@@ -112,12 +109,6 @@
 </nav>
 
 <div class:member={member && signedIn}>
-{#if viewing}
-	<div class="viewing" role="status">
-		<span>Viewing as {VIEWS.find(([value]) => value === viewing)?.[1]}. What you tap is saved under your name.</span>
-		<button type="button" onclick={() => switchView('')}>Back to admin</button>
-	</div>
-{/if}
 {@render children()}
 
 {#if !page.url.pathname.startsWith('/chat')}
