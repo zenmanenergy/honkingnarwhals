@@ -17,7 +17,7 @@ def delete_avatar(authorization, user_id=''):
 	try:
 		cursor.execute('DELETE FROM avatars WHERE userId = %s', (user_id,))
 		if cursor.rowcount and user_id != member['id']:
-			queue(cursor, [user_id], 'a mentor removed your chat picture. Choose another one.', '/pictures', kind='direct', email=False)
+			queue(cursor, [user_id], 'a mentor removed your chat picture. Choose another one.', '/profile', kind='direct', email=False)
 		connection.commit()
 		return {'success': True}
 	finally:

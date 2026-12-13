@@ -30,7 +30,7 @@
 		{ href: '/log', label: 'Log' },
 		{ href: '/ideas', label: 'Ideas' },
 		{ href: '/parts', label: 'Parts' },
-		{ href: '/pictures', label: 'My picture' },
+		{ href: '/profile', label: 'My profile' },
 		{ href: '/alerts', label: 'Notifications' }
 	];
 
@@ -42,7 +42,7 @@
 		{ href: '/calendar', label: 'Calendar' },
 		{ href: '/log', label: 'Log' }
 	];
-	const member = $derived([...tabs.map((tab) => tab.href), '/ideas', '/parts', '/alerts', '/review', '/who', '/sprint', '/approvals', '/pictures'].some((path) => page.url.pathname.startsWith(path)));
+	const member = $derived([...tabs.map((tab) => tab.href), '/ideas', '/parts', '/alerts', '/review', '/who', '/sprint', '/approvals', '/pictures', '/profile'].some((path) => page.url.pathname.startsWith(path)));
 
 	// Looked up again on every page change, so the menu follows signing in and out.
 	const signedIn = $derived.by(() => page.url.pathname !== '' && getMemberToken() !== '');

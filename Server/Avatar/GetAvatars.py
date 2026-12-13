@@ -25,19 +25,17 @@ def get_avatars(authorization, ids):
 
 
 def get_all_avatars(authorization):
-	"""Your own picture. Mentors also get everyone's, to look over."""
+	"""Mentors only get anything: everyone else's picture, to look over."""
 	member = get_member(authorization)
 	if not member:
 		return LoggedOut()
 	cursor, connection = ConnectToDatabase()
 	try:
-		cursor.execute('SELECT image FROM avatars WHERE userId = %s', (member['id'],))
-		own = cursor.fetchone()
 		others = []
 		if is_lead(member):
 			cursor.execute('SELECT users.id, users.firstName, users.lastName, avatars.image FROM avatars JOIN users ON users.id = avatars.userId '
 				'WHERE users.id <> %s ORDER BY avatars.version DESC', (member['id'],))
 			others = cursor.fetchall() or []
-		return {'success': True, 'mine': own['image'] if own else '', 'others': others}
+		return {'success': True, 'lead': is_lead(member), 'others': others}
 	finally:
 		connection.close()

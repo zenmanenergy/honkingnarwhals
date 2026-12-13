@@ -21,6 +21,7 @@ from Notify.Queue import waiting
 from Notify.SendQueued import send_queued
 from Student.Student import blueprint as StudentBlueprint
 from Task.Task import blueprint as TaskBlueprint
+from Profile.Profile import blueprint as ProfileBlueprint
 from Push.Push import blueprint as PushBlueprint
 from User.User import blueprint as UserBlueprint
 from Setup.Setup import blueprint as SetupBlueprint
@@ -40,6 +41,7 @@ app.register_blueprint(DashboardBlueprint)
 app.register_blueprint(IdeaBlueprint)
 app.register_blueprint(TaskBlueprint)
 app.register_blueprint(PushBlueprint)
+app.register_blueprint(ProfileBlueprint)
 app.register_blueprint(PartBlueprint)
 
 

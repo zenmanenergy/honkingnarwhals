@@ -245,7 +245,6 @@
 					{:else}
 						<p><small>{current === 'all' ? 'Mentors post here.' : 'Everyone in this channel sees this.'}</small></p>
 					{/if}
-					<p><a href="/pictures">My picture</a></p>
 					<p><button type="button" class="link-button" onclick={mute}>{channel.muted ? 'Notifications are off - turn on' : 'Turn off notifications'}</button></p>
 					{#if more}<p><button type="button" class="link-button" onclick={earlier}>Show earlier messages</button></p>{/if}
 
