@@ -937,7 +937,12 @@ textarea { width: 100%; padding: 0.75rem; border: 2px solid #e9ecef; border-radi
 .composer textarea { flex: 1; min-width: 0; min-height: 44px; padding: 0.6rem; font: inherit; border: 2px solid #e9ecef; border-radius: 8px; resize: none; field-sizing: content; max-height: 8rem; }
 .composer button { min-height: 44px; padding: 0 1rem; font: inherit; color: white; background: #16213e; border: 0; border-radius: 8px; cursor: pointer; }
 .composer button:disabled { opacity: 0.5; }
+/* Sits just above the message box without moving anything. The space for it is left at the end of the messages. */
+.chat-end { height: 1.25rem; }
+.typing { position: absolute; bottom: 100%; left: 0; margin: 0; padding: 0 0.25rem; font-size: 0.8rem; line-height: 1.25rem; color: #666; background: white; border-radius: 4px; }
 @media (max-width: 768px) {
+	/* Room for the tab bar under the chat, so that at the very bottom the message box covers nothing. */
+	.member .chat { margin-bottom: calc(40px + env(safe-area-inset-bottom)); }
 	.composer { bottom: calc(56px + env(safe-area-inset-bottom)); }
 }
 .chat-list button { display: block; width: 100%; min-height: 48px; margin-bottom: 0.4rem; padding: 0.5rem 0.9rem; text-align: left; font: inherit; color: #16213e; background: white; border: 2px solid #e9ecef; border-radius: 8px; cursor: pointer; }

@@ -6,6 +6,7 @@ from Chat.GetMessages import get_messages
 from Chat.Moderate import moderate
 from Chat.Seen import get_seen
 from Chat.SendChat import send_chat
+from Chat.Typing import set_typing
 from _Lib.Debugger import Debugger
 
 blueprint = Blueprint('Chat', __name__)
@@ -44,6 +45,18 @@ def SendChat():
 		channel = request.form.get('channel', '')
 		text = request.form.get('text', '')
 		result = send_chat(authorization, channel, text)
+		return jsonify(result)
+	except Exception as e:
+		return Debugger(e)
+
+
+@blueprint.route('/api/chat/typing', methods=['GET'])
+@cross_origin()
+def SetTyping():
+	try:
+		authorization = request.headers.get('Authorization', '')
+		channel = request.args.get('channel', '')
+		result = set_typing(authorization, channel)
 		return jsonify(result)
 	except Exception as e:
 		return Debugger(e)

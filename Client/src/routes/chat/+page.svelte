@@ -3,9 +3,11 @@
 	import { goto } from '$app/navigation';
 	import Avatar from '$lib/Avatar.svelte';
 	import { getMemberToken } from '$lib/memberSession.js';
-	import { dayOf, fetchChannels, fetchMessages, fetchPictures, fetchSeen, merge, moderate, sendChat, setChannelMute, timeOf } from './chat.js';
+	import { dayOf, fetchChannels, fetchMessages, fetchPictures, fetchSeen, merge, moderate, sendChat, sendTyping, setChannelMute, timeOf, typingLine } from './chat.js';
 
-	const EVERY = 4000;
+	const EVERY = 3000;
+	// How often the others are told you are still writing.
+	const TELL_EVERY = 3000;
 
 	// The tabs have to fit across a phone. The full name is shown under them.
 	const SHORT_NAMES = { team: 'Students', adults: 'Parents', all: 'News' };
@@ -27,6 +29,8 @@
 	let errorMessage = $state('');
 	let notice = $state('');
 	let end = $state();
+	let typing = $state([]);
+	let told = 0;
 	// Each picture is fetched once, and again only when that person changes it.
 	let pictures = $state({});
 
@@ -42,10 +46,18 @@
 	const matches = $derived(people.filter((item) => item.name.toLowerCase().includes(find.trim().toLowerCase())));
 	const privateUnread = $derived(mine.reduce((sum, item) => sum + item.unread, 0));
 
-	const atBottom = () => window.innerHeight + window.scrollY >= document.body.scrollHeight - 150;
+	// Following along means the end of the messages is on screen, or nearly.
+	const atBottom = () => !!end && end.getBoundingClientRect().top <= window.innerHeight + 150;
+	// All the way down: anything less leaves the newest message behind the message box.
 	async function toBottom() {
 		await tick();
-		end?.scrollIntoView({ block: 'end' });
+		window.scrollTo({ top: document.documentElement.scrollHeight });
+	}
+
+	function typed() {
+		if (!text.trim() || Date.now() - told < TELL_EVERY) return;
+		told = Date.now();
+		sendTyping(current);
 	}
 
 	async function loadChannels() {
@@ -82,6 +94,7 @@
 		const newest = messages.at(-1)?.id;
 		if (!messages.length) more = result.more;
 		messages = merge(messages, result.messages);
+		typing = result.typing;
 		loadPictures();
 		if (follow && (scroll || messages.at(-1)?.id !== newest)) toBottom();
 	}
@@ -90,6 +103,7 @@
 		listing = true;
 		current = '';
 		messages = [];
+		typing = [];
 		find = '';
 		errorMessage = '';
 		notice = '';
@@ -102,6 +116,8 @@
 		current = id;
 		seen = null;
 		messages = [];
+		typing = [];
+		told = 0;
 		more = false;
 		chosen = '';
 		errorMessage = '';
@@ -128,6 +144,7 @@
 		const result = await sendChat(current, text);
 		if (result.success) {
 			text = '';
+			told = 0;
 			await refresh(true);
 		} else {
 			errorMessage = result.message;
@@ -287,13 +304,14 @@
 							</ul>
 						{/if}
 					{/if}
-					<div bind:this={end}></div>
+					<div class="chat-end" bind:this={end}></div>
 
 					{#if notice}<p role="status">{notice}</p>{/if}
 					{#if errorMessage}<p class="form-error" role="alert">{errorMessage}</p>{/if}
 					{#if channel.canPost}
 						<form class="composer" onsubmit={send}>
-							<textarea rows="1" aria-label="Message" placeholder="Message" maxlength="1000" bind:value={text} onkeydown={keys}></textarea>
+							{#if typing.length}<p class="typing" role="status">{typingLine(typing)}</p>{/if}
+							<textarea rows="1" aria-label="Message" placeholder="Message" maxlength="1000" bind:value={text} onkeydown={keys} oninput={typed}></textarea>
 							<button type="submit" disabled={busy || !text.trim()}>Send</button>
 						</form>
 					{/if}

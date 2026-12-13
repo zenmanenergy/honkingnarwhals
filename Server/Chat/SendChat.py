@@ -37,6 +37,7 @@ def send_chat(authorization, channel, text):
 			return {'success': False, 'message': 'Slow down a little, then send it again.'}
 		cursor.execute('INSERT INTO chatMessages (id, channel, userId, body, sentAt) VALUES (%s, %s, %s, %s, %s)',
 			(NewUUID('CHT'), channel, member['id'], text, now))
+		cursor.execute('DELETE FROM chatTyping WHERE userId = %s AND channel = %s', (member['id'], channel))
 
 		# One notification per chat until the person looks, so a busy chat does not bury their phone.
 		path = f'/chat?c={channel}'

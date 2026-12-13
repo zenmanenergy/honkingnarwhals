@@ -365,3 +365,13 @@ CREATE TABLE IF NOT EXISTS familyRequests (
 	FOREIGN KEY (studentId) REFERENCES users(id) ON DELETE CASCADE,
 	FOREIGN KEY (parentId) REFERENCES users(id) ON DELETE CASCADE
 ) DEFAULT CHARSET=utf8mb4;
+
+-- Who is writing in a chat right now. A row counts for a few seconds after it was last touched.
+CREATE TABLE IF NOT EXISTS chatTyping (
+	id CHAR(39) NOT NULL PRIMARY KEY,
+	userId CHAR(39) NOT NULL,
+	channel VARCHAR(90) NOT NULL,
+	typedAt BIGINT NOT NULL,
+	UNIQUE (userId, channel),
+	FOREIGN KEY (userId) REFERENCES users(id) ON DELETE CASCADE
+) DEFAULT CHARSET=utf8mb4;

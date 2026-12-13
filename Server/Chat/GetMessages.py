@@ -1,5 +1,6 @@
 from Chat.Channels import can_read, is_lead
 from Chat.Private import access
+from Chat.Typing import who_is_typing
 from Member.GetMember import get_member
 from _Lib.Database import ConnectToDatabase
 from _Lib.LoggedOut import LoggedOut
@@ -49,6 +50,6 @@ def get_messages(authorization, channel, before=''):
 			cursor.execute("DELETE FROM notices WHERE userId = %s AND path = %s AND status = 'new'", (member['id'], path))
 			cursor.execute('UPDATE notices SET seen = 1 WHERE userId = %s AND path = %s AND seen = 0', (member['id'], path))
 			connection.commit()
-		return {'success': True, 'messages': messages, 'more': len(rows) == PAGE}
+		return {'success': True, 'typing': who_is_typing(cursor, channel, member['id']), 'messages': messages, 'more': len(rows) == PAGE}
 	finally:
 		connection.close()
