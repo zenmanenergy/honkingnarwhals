@@ -6,7 +6,7 @@ PERSON = 'users.id, users.firstName, users.isStudent, users.isParent, users.isMe
 
 
 def get_member(authorization):
-	"""The signed-in person, from an emailed-link session or an admin password session. None if neither."""
+	"""The signed-in person, from a member session or an admin session. None if neither."""
 	token_hash = hash_token(authorization)
 	if not token_hash:
 		return None

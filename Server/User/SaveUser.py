@@ -1,4 +1,4 @@
-from werkzeug.security import generate_password_hash
+from werkzeug.security import check_password_hash, generate_password_hash
 
 from Admin.GetSession import get_session, hash_token
 from Student.SaveStudent import EMAIL
@@ -48,37 +48,46 @@ def save_user(authorization, data):
 	try:
 		existing = None
 		if user_id:
-			cursor.execute('SELECT passwordHash FROM users WHERE id = %s', (user_id,))
+			cursor.execute('SELECT passwordHash, mustChangePassword FROM users WHERE id = %s', (user_id,))
 			existing = cursor.fetchone()
 			if not existing:
 				return failed('That user no longer exists.')
 
 		password_hash = existing['passwordHash'] if existing else None
+		must_change = existing['mustChangePassword'] if existing else 0
+		if (roles['isAdmin'] or flags['canSignIn']) and not values['email']:
+			return failed('An email address is needed to sign in.')
 		if roles['isAdmin']:
-			if not values['email']:
-				return failed('An admin needs an email address to log in.')
 			cursor.execute('SELECT id FROM users WHERE email = %s AND isAdmin = 1 AND id <> %s', (values['email'], user_id))
 			if cursor.fetchone():
 				return failed('Another admin already uses that email.')
-			if password and len(password) < MINIMUM_PASSWORD:
+		if password:
+			if len(password) < MINIMUM_PASSWORD:
 				return failed(f'The password needs at least {MINIMUM_PASSWORD} characters.')
-			if password:
-				password_hash = generate_password_hash(password)
-			if not password_hash:
+			# People who share an email are told apart by their password.
+			cursor.execute('SELECT passwordHash FROM users WHERE email = %s AND id <> %s AND passwordHash IS NOT NULL', (values['email'], user_id))
+			if any(check_password_hash(row['passwordHash'], password) for row in cursor.fetchall()):
+				return failed('Choose a different password.')
+			password_hash = generate_password_hash(password)
+			# A password set for someone else is temporary.
+			must_change = 0 if user_id == session['userId'] else 1
+		if not password_hash:
+			if roles['isAdmin']:
 				return failed('Set a password for this admin.')
-		else:
-			password_hash = None
+			if flags['canSignIn']:
+				return failed('Set a temporary password so they can sign in.')
 
-		columns = list(TEXT_FIELDS) + ['age'] + ROLE_FIELDS + FLAG_FIELDS + ['passwordHash']
-		row = [values[name] for name in TEXT_FIELDS] + [int(age) if age else None] + [roles[name] for name in ROLE_FIELDS] + [flags[name] for name in FLAG_FIELDS] + [password_hash]
+		columns = list(TEXT_FIELDS) + ['age'] + ROLE_FIELDS + FLAG_FIELDS + ['passwordHash', 'mustChangePassword']
+		row = [values[name] for name in TEXT_FIELDS] + [int(age) if age else None] + [roles[name] for name in ROLE_FIELDS] + [flags[name] for name in FLAG_FIELDS] + [password_hash, must_change]
 		if user_id:
 			cursor.execute(f"UPDATE users SET {', '.join(f'{column} = %s' for column in columns)} WHERE id = %s", row + [user_id])
 			# Log that person out where access was taken away, keeping the session doing the editing.
-			if password or not roles['isAdmin']:
-				cursor.execute("DELETE FROM sessions WHERE userId = %s AND kind = 'admin' AND tokenHash <> %s", (user_id, hash_token(authorization)))
+			if password:
+				cursor.execute('DELETE FROM sessions WHERE userId = %s AND tokenHash <> %s', (user_id, hash_token(authorization)))
+			if not roles['isAdmin']:
+				cursor.execute("DELETE FROM sessions WHERE userId = %s AND kind = 'admin'", (user_id,))
 			if not flags['canSignIn']:
 				cursor.execute("DELETE FROM sessions WHERE userId = %s AND kind = 'member'", (user_id,))
-				cursor.execute('DELETE FROM loginCodes WHERE userId = %s', (user_id,))
 		else:
 			user_id = NewUUID('USR')
 			cursor.execute(f"INSERT INTO users (id, {', '.join(columns)}) VALUES ({', '.join(['%s'] * (len(columns) + 1))})", [user_id] + row)

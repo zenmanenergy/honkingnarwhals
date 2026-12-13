@@ -11,7 +11,8 @@ danger or a worry about a student, it is meant to alert mentors, but it can miss
 send notifications, with no app store or extra account. A notification can show on the lock screen
 with a first name and a short line. Without it, urgent messages come by email.
 
-**Signing in.** We email a 6-digit code. Please do not share it.
+**Signing in.** A mentor gives you a temporary password. You choose your own the first time.
+Please do not share it.
 
 **Team chat.** Students and mentors have a shared channel. Students can also send private messages
 to other students and screened mentors, and you can read every one your student is in: sign in,

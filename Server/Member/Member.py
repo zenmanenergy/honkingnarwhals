@@ -4,31 +4,20 @@ from flask_cors import cross_origin
 from _Lib.Debugger import Debugger
 from Admin.LogoutAdmin import logout_admin as end_session
 from Member.GetMember import get_me
-from Member.SendLink import send_link
 from Member.SignIn import sign_in
 
 blueprint = Blueprint('Member', __name__)
 
 
-# POST so that email addresses and codes stay out of access logs.
-@blueprint.route('/api/member/link', methods=['POST'])
-@cross_origin()
-def SendLink():
-	try:
-		email = request.form.get('email', '')
-		result = send_link(email)
-		return jsonify(result)
-	except Exception as e:
-		return Debugger(e)
-
-
+# POST so that passwords stay out of access logs.
 @blueprint.route('/api/member/signin', methods=['POST'])
 @cross_origin()
 def SignIn():
 	try:
 		email = request.form.get('email', '')
-		code = request.form.get('code', '')
-		result = sign_in(email, code)
+		password = request.form.get('password', '')
+		new_password = request.form.get('newPassword', '')
+		result = sign_in(email, password, new_password)
 		return jsonify(result)
 	except Exception as e:
 		return Debugger(e)

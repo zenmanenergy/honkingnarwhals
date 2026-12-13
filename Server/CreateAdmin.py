@@ -30,7 +30,7 @@ def main():
 		cursor.execute('SELECT id FROM users WHERE email = %s ORDER BY isAdmin DESC, isStudent, createdAt LIMIT 1', (email,))
 		user = cursor.fetchone()
 		if user:
-			cursor.execute('UPDATE users SET isAdmin = 1, passwordHash = %s WHERE id = %s', (password_hash, user['id']))
+			cursor.execute('UPDATE users SET isAdmin = 1, passwordHash = %s, mustChangePassword = 0 WHERE id = %s', (password_hash, user['id']))
 			cursor.execute('DELETE FROM sessions WHERE userId = %s', (user['id'],))
 		else:
 			first = input('First name: ').strip()

@@ -104,7 +104,7 @@ Set these:
 | SMTP_HOST, SMTP_USER, SMTP_PASSWORD, MAIL_FROM | a mail account that can send, port 587 |
 | ANTHROPIC_API_KEY | a key from the Claude Console, ideally one just for dev |
 
-Member sign-in does not work without the mail settings. Admin sign-in does.
+Sign-in works without the mail settings. Reminders and safety messages need them.
 
 ## 8. Service and first build
 

@@ -2,7 +2,7 @@ import { getToken } from './session.js';
 
 const KEY = 'honkingNarwhalsMember';
 
-// Falls back to the admin login, so an admin can use the calendar without an emailed code.
+// Falls back to the admin login, so an admin can use the calendar without a member account.
 export function getMemberToken() {
 	try { return localStorage.getItem(KEY) || getToken() || ''; } catch { return getToken() || ''; }
 }

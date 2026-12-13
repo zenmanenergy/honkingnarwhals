@@ -1,40 +1,58 @@
-import hmac
 import secrets
+
+from werkzeug.security import check_password_hash, generate_password_hash
 
 from Admin.GetSession import hash_token
 from _Lib.Database import ConnectToDatabase
 from _Lib.UUID import NewUUID
 
-SESSION_DAYS = 90
-MAX_TRIES = 5
+MINIMUM_PASSWORD = 8
+MEMBER_DAYS = 90
+ADMIN_HOURS = 12
+
+# Checked when the email is unknown, so both failures take about the same time.
+DUMMY_HASH = generate_password_hash(secrets.token_hex(16))
 
 
-def sign_in(email, code):
-	"""Trades an emailed code for a member session. A member session never has admin rights."""
-	email, code = email.strip().lower(), code.strip().replace(' ', '')
-	failed = {'success': False, 'message': 'That code is wrong or has expired. Check the email, or ask for a new one.'}
-	if not email or len(code) != 6 or not code.isdigit():
-		return failed
+def failed(message, **more):
+	return {'success': False, 'message': message, **more}
+
+
+def sign_in(email, password, new_password=''):
+	"""Checks the password and starts a session. A temporary password must be replaced first.
+	A member session never has admin rights. An admin who is not set up as a member gets an admin session."""
+	email = email.strip().lower()
 	cursor, connection = ConnectToDatabase()
 	try:
+		# A parent and child may share an email, so the password picks the person.
 		cursor.execute(
-			'SELECT loginCodes.id, loginCodes.userId, loginCodes.codeHash FROM loginCodes JOIN users ON users.id = loginCodes.userId '
-			'WHERE users.email = %s AND loginCodes.expiresAt > UTC_TIMESTAMP() AND users.canSignIn = 1', (email,))
-		for row in cursor.fetchall():
-			# Count the guess before looking, so many guesses at once cannot slip past the limit.
-			cursor.execute('UPDATE loginCodes SET tries = tries + 1 WHERE id = %s AND tries < %s', (row['id'], MAX_TRIES))
-			if cursor.rowcount != 1 or not hmac.compare_digest(row['codeHash'], hash_token(row['userId'] + code)):
-				continue
-			cursor.execute('DELETE FROM loginCodes WHERE id = %s', (row['id'],))
-			if cursor.rowcount != 1:
-				continue
-			token = secrets.token_urlsafe(32)
-			cursor.execute(
-				'INSERT INTO sessions (id, userId, tokenHash, kind, expiresAt) VALUES (%s, %s, %s, %s, UTC_TIMESTAMP() + INTERVAL %s DAY)',
-				(NewUUID('SES'), row['userId'], hash_token(token), 'member', SESSION_DAYS))
-			connection.commit()
-			return {'success': True, 'token': token}
+			'SELECT id, passwordHash, canSignIn, mustChangePassword FROM users '
+			"WHERE email = %s AND email <> '' AND passwordHash IS NOT NULL AND (canSignIn = 1 OR isAdmin = 1)", (email,))
+		people = cursor.fetchall()
+		person = next((row for row in people if check_password_hash(row['passwordHash'], password)), None)
+		if not people:
+			check_password_hash(DUMMY_HASH, password)
+		if not person:
+			return failed('Wrong email or password.')
+
+		if person['mustChangePassword']:
+			if not new_password:
+				return failed('Choose your own password to finish signing in.', mustChange=True)
+			if len(new_password) < MINIMUM_PASSWORD:
+				return failed(f'The new password needs at least {MINIMUM_PASSWORD} characters.', mustChange=True)
+			if any(check_password_hash(row['passwordHash'], new_password) for row in people):
+				return failed('Choose a different password.', mustChange=True)
+			cursor.execute('UPDATE users SET passwordHash = %s, mustChangePassword = 0 WHERE id = %s', (generate_password_hash(new_password), person['id']))
+			cursor.execute('DELETE FROM sessions WHERE userId = %s', (person['id'],))
+
+		token = secrets.token_urlsafe(32)
+		cursor.execute('DELETE FROM sessions WHERE expiresAt <= UTC_TIMESTAMP()')
+		admin = not person['canSignIn']
+		unit, length = ('HOUR', ADMIN_HOURS) if admin else ('DAY', MEMBER_DAYS)
+		cursor.execute(
+			f'INSERT INTO sessions (id, userId, tokenHash, kind, expiresAt) VALUES (%s, %s, %s, %s, UTC_TIMESTAMP() + INTERVAL %s {unit})',
+			(NewUUID('SES'), person['id'], hash_token(token), 'admin' if admin else 'member', length))
 		connection.commit()
-		return failed
+		return {'success': True, 'token': token, 'admin': admin}
 	finally:
 		connection.close()

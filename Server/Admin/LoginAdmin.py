@@ -16,11 +16,13 @@ def login_admin(email, password):
 	"""Checks the password and starts a session."""
 	cursor, connection = ConnectToDatabase()
 	try:
-		cursor.execute('SELECT id, passwordHash FROM users WHERE email = %s AND isAdmin = 1 AND passwordHash IS NOT NULL', (email.strip().lower(),))
+		cursor.execute('SELECT id, passwordHash, mustChangePassword FROM users WHERE email = %s AND isAdmin = 1 AND passwordHash IS NOT NULL', (email.strip().lower(),))
 		admin = cursor.fetchone()
 		matches = check_password_hash(admin['passwordHash'] if admin else DUMMY_HASH, password)
 		if not admin or not matches:
 			return {'success': False, 'message': 'Wrong email or password.'}
+		if admin['mustChangePassword']:
+			return {'success': False, 'message': 'That password is temporary. Use Team Sign In first to choose your own.'}
 
 		token = secrets.token_urlsafe(32)
 		cursor.execute('DELETE FROM sessions WHERE expiresAt <= UTC_TIMESTAMP()')

@@ -59,13 +59,14 @@ Point DNS A records for honkingnarwhals.com, www and data at this server first.
 
 Then log in at https://honkingnarwhals.com/admin. Run the same command again to reset the password.
 
-## Calendar sign-in email
+## Site email
 
 Create a mail account for the site and put its SMTP settings in `Server/.env`
 (port 587 for STARTTLS, 465 for TLS). Then `systemctl restart honkingnarwhals`.
 
-A person can sign in only after you open them in the admin, check that the email
-is right and tick "Can sign in to the calendar".
+Signing in does not use email. A person can sign in after you open them in the admin,
+check the email, tick "Can sign in" and set a temporary password. They choose their own
+the first time. The mail account is for reminders and safety messages.
 
 ## Claude and reminders
 

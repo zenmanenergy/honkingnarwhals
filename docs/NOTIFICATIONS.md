@@ -11,7 +11,8 @@ iPhone and iPad (iOS 16.4 or newer), in whichever browser you use:
 1. Open honkingnarwhals.com/install.
 2. Tap Share (it may be behind the three dots), then Add to Home Screen, then Add.
 3. Open Narwhals from the Home Screen.
-4. Sign in: type your email, then the 6-digit code that is emailed to you.
+4. Sign in with your email and password. The first time, use the temporary password a mentor
+   gave you, then choose your own.
 5. Tap Get notifications on this device, then Turn on notifications, then Allow.
 6. Tap Send a test.
 
@@ -20,7 +21,7 @@ If there is no Add to Home Screen, use Safari.
 Android: the same page offers an Install button, or use the browser menu. Windows: sign in, open
 Notifications and tap Turn on notifications.
 
-Admins sign in with a password: use Admin sign in at the bottom of the sign-in page.
+The user admin pages have their own login: use Admin sign in at the bottom of the sign-in page.
 
 ## What arrives
 

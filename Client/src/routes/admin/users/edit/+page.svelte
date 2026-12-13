@@ -125,7 +125,7 @@
 
 						<fieldset class="role-boxes">
 							<legend>Access</legend>
-							<label><input type="checkbox" bind:checked={user.canSignIn}> Can sign in to the calendar</label>
+							<label><input type="checkbox" bind:checked={user.canSignIn}> Can sign in</label>
 							<label><input type="checkbox" bind:checked={user.isScreened}> Passed Youth Protection screening</label>
 						</fieldset>
 
@@ -155,10 +155,11 @@
 							</fieldset>
 						{/if}
 
-						{#if user.isAdmin}
+						{#if user.isAdmin || user.canSignIn}
 							<div class="form-group">
-								<label for="password">{saved.isAdmin ? 'New password (leave blank to keep)' : 'Password (8 or more characters)'}</label>
-								<input id="password" type="password" bind:value={password} autocomplete="new-password">
+								<label for="password">Temporary password (8 or more, leave blank to keep the current one)</label>
+								<input id="password" type="text" bind:value={password} autocomplete="off" autocapitalize="off" spellcheck="false">
+								<p>Tell them this password. They choose their own the first time they sign in.</p>
 							</div>
 						{/if}
 
