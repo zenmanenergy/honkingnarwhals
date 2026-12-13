@@ -109,3 +109,12 @@ Each person turns notifications on for themselves; see `docs/NOTIFICATIONS.md`.
     cd /opt/honkingnarwhals
     git pull
     bash deploy.sh
+
+## Starter passwords (no email needed)
+
+On the server, give everyone who has not chosen a password a starter one. It lists them and asks before changing anything.
+
+    cd /opt/honkingnarwhals/Server
+    venv/bin/python SetStarterPasswords.py
+
+The starter word is "password". To use another (8 characters or more), add it to the end of the command. People who share an email get the word, a dash and their first name, for example password-ann. Each person must choose their own password at first sign-in. Until they do, anyone who knows their email can claim the account, so run it just before telling people.
