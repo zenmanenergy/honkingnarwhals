@@ -1,4 +1,4 @@
-from Admin.GetSession import hash_token
+from Admin.GetSession import hash_token, renew
 from _Lib.Database import ConnectToDatabase
 from _Lib.LoggedOut import LoggedOut
 
@@ -21,6 +21,7 @@ def get_member(authorization):
 		)
 		member = cursor.fetchone()
 		if member:
+			renew(cursor, connection, token_hash)
 			cursor.execute('SELECT users.id, users.firstName FROM families JOIN users ON users.id = families.studentId WHERE families.parentId = %s', (member['id'],))
 			member['children'] = cursor.fetchall()
 		return member

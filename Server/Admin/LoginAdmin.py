@@ -2,11 +2,9 @@ import secrets
 
 from werkzeug.security import check_password_hash, generate_password_hash
 
-from Admin.GetSession import hash_token
+from Admin.GetSession import SESSION_DAYS, hash_token
 from _Lib.Database import ConnectToDatabase
 from _Lib.UUID import NewUUID
-
-SESSION_HOURS = 12
 
 # Checked when the email is unknown, so both failures take about the same time.
 DUMMY_HASH = generate_password_hash(secrets.token_hex(16))
@@ -27,8 +25,8 @@ def login_admin(email, password):
 		token = secrets.token_urlsafe(32)
 		cursor.execute('DELETE FROM sessions WHERE expiresAt <= UTC_TIMESTAMP()')
 		cursor.execute(
-			'INSERT INTO sessions (id, userId, tokenHash, kind, expiresAt) VALUES (%s, %s, %s, %s, UTC_TIMESTAMP() + INTERVAL %s HOUR)',
-			(NewUUID('SES'), admin['id'], hash_token(token), 'admin', SESSION_HOURS)
+			'INSERT INTO sessions (id, userId, tokenHash, kind, expiresAt) VALUES (%s, %s, %s, %s, UTC_TIMESTAMP() + INTERVAL %s DAY)',
+			(NewUUID('SES'), admin['id'], hash_token(token), 'admin', SESSION_DAYS)
 		)
 		connection.commit()
 		return {'success': True, 'token': token}
