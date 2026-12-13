@@ -45,12 +45,12 @@ Then create the tables:
 
 ## 6. nginx and HTTPS
 
-Point DNS A records for honkingnarwhals.com, www and data at this server first.
+Point DNS A records for honkingnarwhals.com and www at this server first.
 
     cp docs/nginx.conf /etc/nginx/sites-available/honkingnarwhals
     ln -s /etc/nginx/sites-available/honkingnarwhals /etc/nginx/sites-enabled/
     nginx -t && systemctl reload nginx
-    certbot --nginx -d honkingnarwhals.com -d www.honkingnarwhals.com -d data.honkingnarwhals.com
+    certbot --nginx -d honkingnarwhals.com -d www.honkingnarwhals.com
 
 ## 7. Your admin login
 
