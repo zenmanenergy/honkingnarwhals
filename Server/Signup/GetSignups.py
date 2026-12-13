@@ -22,6 +22,11 @@ def get_signups(authorization):
 		signups = []
 		for row in cursor.fetchall():
 			values = json.loads(row['details'])
+			if values.get('kind') == 'mentor':
+				signups.append({'id': row['id'], 'mentor': True, 'createdAt': str(row['createdAt']), 'people': [{'role': 'Mentor',
+					'name': f"{values['firstName']} {values['lastName']}", 'email': values['email'], 'phone': values['phone'],
+					'existing': bool(account_for(cursor, values['firstName'], values['lastName'], values['email']))}]})
+				continue
 			people = []
 			for prefix, role in (('student', 'Student'), ('parent1', 'Parent'), ('parent2', 'Parent')):
 				first, last = values[f'{prefix}FirstName'], values[f'{prefix}LastName']

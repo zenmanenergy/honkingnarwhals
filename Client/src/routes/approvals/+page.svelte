@@ -11,6 +11,7 @@
 	let changes = $state([]);
 	let links = $state({});
 	let busy = $state(false);
+	let copied = $state(false);
 	let errorMessage = $state('');
 
 	async function load() {
@@ -24,6 +25,7 @@
 
 	async function decide(action, signup) {
 		if (action === reject && !confirm(`Reject ${signup.people[0].name}? The form is thrown away.`)) return;
+		if (action === approve && signup.mentor && !confirm(`Make ${signup.people[0].name} a mentor? Mentors can see student information.`)) return;
 		errorMessage = '';
 		busy = true;
 		const result = await action(signup.id);
@@ -39,6 +41,11 @@
 		if (!result.success) errorMessage = result.message;
 		await load();
 		busy = false;
+	}
+
+	async function copyMentorPage() {
+		await navigator.clipboard.writeText(`${window.location.origin}/mentor-signup`);
+		copied = true;
 	}
 
 	async function getLink(person) {
@@ -68,7 +75,11 @@
 				{#if errorMessage}<p class="form-error" role="alert">{errorMessage}</p>{/if}
 				{#each signups as signup (signup.id)}
 					<div class="student-card">
-						<p><small>Age {signup.age} - {signup.school}</small></p>
+						{#if signup.mentor}
+							<p><strong>Asking to be a mentor</strong></p>
+						{:else}
+							<p><small>Age {signup.age} - {signup.school}</small></p>
+						{/if}
 						{#each signup.people as person}
 							<p><strong>{person.role}: {person.name}</strong><br>{person.email} {person.phone}
 								{#if person.existing}<br><strong>Already on the site. Check this is really them before approving.</strong>{/if}
@@ -82,6 +93,7 @@
 				{:else}
 					<p>Nothing is waiting.</p>
 				{/each}
+				<p>New mentor? <button type="button" onclick={copyMentorPage}>{copied ? 'Copied' : 'Copy the mentor sign-up link'}</button></p>
 
 				{#if changes.length}
 					<h3>Family changes</h3>
