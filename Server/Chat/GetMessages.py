@@ -21,8 +21,8 @@ def get_messages(authorization, channel, before=''):
 		if not private and not can_read(member, channel):
 			return {'success': False, 'message': 'You are not in that chat.'}
 		cursor.execute(
-			'SELECT chatMessages.id, chatMessages.userId, chatMessages.body, chatMessages.sentAt, chatMessages.removedBy, users.firstName, users.lastName, users.isMentor, users.isAdmin, avatars.version AS picture '
-			'FROM chatMessages LEFT JOIN users ON users.id = chatMessages.userId LEFT JOIN avatars ON avatars.userId = chatMessages.userId WHERE chatMessages.channel = %s AND chatMessages.sentAt < %s '
+			'SELECT chatMessages.id, chatMessages.userId, chatMessages.body, chatMessages.sentAt, chatMessages.removedBy, users.firstName, users.lastName, users.isMentor, users.isAdmin, avatars.version AS picture, chatPhotos.width, chatPhotos.height '
+			'FROM chatMessages LEFT JOIN users ON users.id = chatMessages.userId LEFT JOIN avatars ON avatars.userId = chatMessages.userId LEFT JOIN chatPhotos ON chatPhotos.messageId = chatMessages.id WHERE chatMessages.channel = %s AND chatMessages.sentAt < %s '
 			'ORDER BY chatMessages.sentAt DESC LIMIT %s', (channel, earlier or 9000000000000000, PAGE))
 		rows = cursor.fetchall()[::-1]
 		lead = is_lead(member)
@@ -33,6 +33,8 @@ def get_messages(authorization, channel, before=''):
 			messages.append({
 				'id': row['id'], 'from': row['userId'] or '', 'picture': row['picture'] or 0, 'sentAt': row['sentAt'], 'mine': mine, 'removed': removed,
 				'body': '' if removed else row['body'],
+				# The size only, so the page can leave room. The photo itself is fetched once.
+				'photo': {'width': row['width'], 'height': row['height']} if row['width'] and not removed else None,
 				'name': f"{row['firstName']} {(row['lastName'] or '')[:1]}".strip() if row['firstName'] else 'Former member',
 				'mentor': bool(row['isMentor'] or row['isAdmin']),
 				'canRemove': not removed and ((mine and not private['students']) if private else (mine or lead))})

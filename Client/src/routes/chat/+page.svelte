@@ -3,7 +3,7 @@
 	import { goto } from '$app/navigation';
 	import Avatar from '$lib/Avatar.svelte';
 	import { getMemberToken } from '$lib/memberSession.js';
-	import { dayOf, fetchChannels, fetchMessages, fetchPictures, fetchSeen, merge, moderate, sendChat, sendTyping, setChannelMute, timeOf, typingLine } from './chat.js';
+	import { dayOf, fetchChannels, fetchMessages, fetchPhoto, fetchPictures, fetchSeen, merge, moderate, preparePhoto, sendChat, sendTyping, setChannelMute, timeOf, typingLine } from './chat.js';
 
 	const EVERY = 3000;
 	// How often the others are told you are still writing.
@@ -30,6 +30,11 @@
 	let notice = $state('');
 	let end = $state();
 	let typing = $state([]);
+	// Photos already fetched, the one waiting to be sent, and the one being looked at.
+	let photos = $state({});
+	let photo = $state(null);
+	let viewing = $state('');
+	let picker = $state();
 	let told = 0;
 	// Each picture is fetched once, and again only when that person changes it.
 	let pictures = $state({});
@@ -81,6 +86,41 @@
 		for (const [id, version] of wanted) pictures[id] = { version, image: result.pictures[id] ?? '' };
 	}
 
+	const asked_for = new Set();
+	async function loadPhotos() {
+		// Newest first: those are the ones on screen.
+		for (const message of [...messages].reverse()) {
+			if (!message.photo || asked_for.has(message.id)) continue;
+			asked_for.add(message.id);
+			const result = await fetchPhoto(message.id);
+			if (result.success) photos[message.id] = result.image;
+			else asked_for.delete(message.id);
+		}
+	}
+
+	async function pick(event) {
+		const file = event.currentTarget.files[0];
+		// Cleared so that the same photo can be picked again.
+		event.currentTarget.value = '';
+		if (!file) return;
+		errorMessage = '';
+		const asked = current;
+		try {
+			const ready = await preparePhoto(file);
+			if (asked !== current) return;
+			photo = ready;
+			toBottom();
+		} catch (error) {
+			console.error(error);
+			errorMessage = 'That photo could not be read.';
+		}
+	}
+
+	// The keyboard takes a moment to open. Stay at the newest message if that is where you were.
+	function focused() {
+		if (atBottom()) setTimeout(toBottom, 350);
+	}
+
 	async function refresh(scroll = false) {
 		const asked = current;
 		const follow = scroll || atBottom();
@@ -96,6 +136,7 @@
 		messages = merge(messages, result.messages);
 		typing = result.typing;
 		loadPictures();
+		loadPhotos();
 		if (follow && (scroll || messages.at(-1)?.id !== newest)) toBottom();
 	}
 
@@ -103,6 +144,7 @@
 		listing = true;
 		current = '';
 		messages = [];
+		photo = null;
 		typing = [];
 		find = '';
 		errorMessage = '';
@@ -116,6 +158,7 @@
 		current = id;
 		seen = null;
 		messages = [];
+		photo = null;
 		typing = [];
 		told = 0;
 		more = false;
@@ -134,16 +177,18 @@
 		more = result.more;
 		messages = merge(messages, result.messages);
 		loadPictures();
+		loadPhotos();
 	}
 
 	async function send(event) {
 		event?.preventDefault();
-		if (busy || !text.trim()) return;
+		if (busy || !(text.trim() || photo)) return;
 		busy = true;
 		errorMessage = '';
-		const result = await sendChat(current, text);
+		const result = await sendChat(current, text, photo);
 		if (result.success) {
 			text = '';
+			photo = null;
 			told = 0;
 			await refresh(true);
 		} else {
@@ -214,6 +259,10 @@
 	});
 </script>
 
+{#if viewing}
+	<button type="button" class="photo-full" aria-label="Close photo" onclick={() => (viewing = '')}><img src={viewing} alt="Full size"></button>
+{/if}
+
 <svelte:head>
 	<title>Chat - Honking Narwhals</title>
 </svelte:head>
@@ -279,9 +328,15 @@
 								{:else}
 									<button type="button" class="chat-message" onclick={() => (chosen = chosen === message.id ? '' : message.id)}>
 										<strong>{message.name}{message.mentor ? ' (mentor)' : ''}</strong><br>
-										<span class="chat-body">{message.body}</span>
+										{#if message.body}<span class="chat-body">{message.body}</span>{/if}
 										<small>{timeOf(message)}</small>
 									</button>
+									{#if message.photo}
+										<button type="button" class="chat-photo" style:aspect-ratio="{message.photo.width} / {message.photo.height}" aria-label="Open photo from {message.name}"
+											onclick={() => (viewing = photos[message.id] ?? '')}>
+											{#if photos[message.id]}<img src={photos[message.id]} alt="From {message.name}">{/if}
+										</button>
+									{/if}
 									{#if chosen === message.id}
 										<div class="task-buttons">
 											{#if message.canRemove}<button type="button" onclick={() => act(message, 'remove')}>Remove</button>{/if}
@@ -311,8 +366,17 @@
 					{#if channel.canPost}
 						<form class="composer" onsubmit={send}>
 							{#if typing.length}<p class="typing" role="status">{typingLine(typing)}</p>{/if}
-							<textarea rows="1" aria-label="Message" placeholder="Message" maxlength="1000" bind:value={text} onkeydown={keys} oninput={typed}></textarea>
-							<button type="submit" disabled={busy || !text.trim()}>Send</button>
+							{#if photo}
+								<div class="photo-waiting">
+									<img src={photo.image} alt="Ready to send">
+									<button type="button" onclick={() => (photo = null)}>Remove</button>
+								</div>
+							{/if}
+							<button type="button" class="attach" aria-label="Add a photo" onclick={() => picker.click()} onmousedown={(event) => event.preventDefault()}>+</button>
+							<input type="file" accept="image/*" hidden bind:this={picker} onchange={pick}>
+							<textarea rows="1" aria-label="Message" placeholder="Message" maxlength="1000" bind:value={text} onkeydown={keys} oninput={typed} onfocus={focused}></textarea>
+							<!-- Keeps the keyboard up, so the button does not move as it is tapped. -->
+							<button type="submit" disabled={busy || !(text.trim() || photo)} onmousedown={(event) => event.preventDefault()}>Send</button>
 						</form>
 					{/if}
 				{/if}

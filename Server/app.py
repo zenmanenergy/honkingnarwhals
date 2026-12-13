@@ -29,7 +29,8 @@ from Signup.Signup import blueprint as SignupBlueprint
 from Sprint.Sprint import blueprint as SprintBlueprint
 
 app = Flask(__name__)
-app.config['MAX_CONTENT_LENGTH'] = 64 * 1024
+# Room for a chat photo. Every field has its own limit where it is used.
+app.config['MAX_CONTENT_LENGTH'] = 1024 * 1024
 CORS(app)
 app.register_blueprint(AdminBlueprint)
 app.register_blueprint(AvatarBlueprint)

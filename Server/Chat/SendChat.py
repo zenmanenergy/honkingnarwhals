@@ -1,6 +1,7 @@
 import time
 
 from Chat.Channels import CHANNELS, can_post, member_ids
+from Chat.Photo import is_photo
 from Chat.Private import access, keep_mentor, label, pair_of, parents_of, person
 from Member.GetMember import get_member
 from Notify.Queue import queue
@@ -12,12 +13,14 @@ LENGTH = 1000
 PER_MINUTE = 20
 
 
-def send_chat(authorization, channel, text):
+def send_chat(authorization, channel, text, image='', width='', height=''):
 	member = get_member(authorization)
 	if not member:
 		return LoggedOut()
 	text = text.strip()
-	if not text or len(text) > LENGTH:
+	if image and not is_photo(image, width, height):
+		return {'success': False, 'message': 'That photo could not be used.'}
+	if not (text or image) or len(text) > LENGTH:
 		return {'success': False, 'message': f'Messages can be up to {LENGTH} characters.'}
 
 	now = time.time_ns() // 1000
@@ -35,8 +38,12 @@ def send_chat(authorization, channel, text):
 		cursor.execute('SELECT COUNT(*) AS n FROM chatMessages WHERE userId = %s AND sentAt > %s', (member['id'], now - 60_000_000))
 		if cursor.fetchone()['n'] >= PER_MINUTE:
 			return {'success': False, 'message': 'Slow down a little, then send it again.'}
+		message_id = NewUUID('CHT')
 		cursor.execute('INSERT INTO chatMessages (id, channel, userId, body, sentAt) VALUES (%s, %s, %s, %s, %s)',
-			(NewUUID('CHT'), channel, member['id'], text, now))
+			(message_id, channel, member['id'], text, now))
+		if image:
+			cursor.execute('INSERT INTO chatPhotos (id, messageId, image, width, height) VALUES (%s, %s, %s, %s, %s)',
+				(NewUUID('CPH'), message_id, image, int(width), int(height)))
 		cursor.execute('DELETE FROM chatTyping WHERE userId = %s AND channel = %s', (member['id'], channel))
 
 		# One notification per chat until the person looks, so a busy chat does not bury their phone.
@@ -47,10 +54,10 @@ def send_chat(authorization, channel, text):
 			if private['mentorId']:
 				keep_mentor(cursor, channel, private['mentorId'])
 			people, kind = private['ids'], 'c-direct'
-			line = f"{member['firstName']} (private): {text[:120]}"
+			line = f"{member['firstName']} (private): {text[:120] or 'sent a photo'}"
 		else:
 			people, kind = member_ids(cursor, channel), f'c-{channel}'
-			line = f"{member['firstName']} in {CHANNELS[channel]['name']}: {text[:120]}"
+			line = f"{member['firstName']} in {CHANNELS[channel]['name']}: {text[:120] or 'sent a photo'}"
 		queue(cursor, [one for one in people if one not in waiting], line, path, skip=member['id'], kind=kind, email=False, named=False)
 		if pair:
 			tell_parents(cursor, pair, private['mentorId'], path, started, waiting)

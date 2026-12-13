@@ -903,8 +903,10 @@ textarea { width: 100%; padding: 0.75rem; border: 2px solid #e9ecef; border-radi
 	.member .student-card { padding: 0.75rem 1rem; }
 	.member footer { padding-bottom: calc(5rem + env(safe-area-inset-bottom)); }
 	.member .bubble { max-width: 92%; }
-	.tabbar { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 900; background: #16213e; padding-bottom: env(safe-area-inset-bottom); }
-	.tabbar a { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 56px; color: white; text-decoration: none; font-size: 0.9rem; }
+	/* Only part of the phone's bottom margin is kept: enough to stay clear of the swipe line without a wide empty strip. */
+	:root { --tab-gap: max(0px, calc(env(safe-area-inset-bottom) - 20px)); --tabs: calc(48px + var(--tab-gap)); }
+	.tabbar { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 900; background: #16213e; padding-bottom: var(--tab-gap); }
+	.tabbar a { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 48px; color: white; text-decoration: none; font-size: 0.9rem; }
 	.tabbar a.active { background: #00d4ff; color: #1a1a2e; font-weight: 600; }
 }
 
@@ -937,13 +939,26 @@ textarea { width: 100%; padding: 0.75rem; border: 2px solid #e9ecef; border-radi
 .composer textarea { flex: 1; min-width: 0; min-height: 44px; padding: 0.6rem; font: inherit; border: 2px solid #e9ecef; border-radius: 8px; resize: none; field-sizing: content; max-height: 8rem; }
 .composer button { min-height: 44px; padding: 0 1rem; font: inherit; color: white; background: #16213e; border: 0; border-radius: 8px; cursor: pointer; }
 .composer button:disabled { opacity: 0.5; }
+.composer { flex-wrap: wrap; }
+.composer button.attach { flex: none; width: 44px; padding: 0; font-size: 1.6rem; line-height: 1; color: #16213e; background: white; border: 2px solid #e9ecef; }
+.photo-waiting { flex: 0 0 100%; display: flex; align-items: center; gap: 0.75rem; }
+.photo-waiting img { max-width: 8rem; max-height: 6rem; border-radius: 8px; }
+/* The size is set before the photo arrives, so the chat does not jump. */
+.chat-photo { display: block; width: min(16rem, 60vw); max-height: 20rem; margin-top: 0.4rem; padding: 0; border: 0; border-radius: 8px; overflow: hidden; background: #dde3ea; cursor: pointer; }
+.chat-photo img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.photo-full { position: fixed; inset: 0; z-index: 2000; display: flex; align-items: center; justify-content: center; width: 100%; padding: 0; border: 0; background: rgba(0, 0, 0, 0.93); cursor: pointer; }
+.photo-full img { max-width: 100%; max-height: 100%; object-fit: contain; }
 /* Sits just above the message box without moving anything. The space for it is left at the end of the messages. */
 .chat-end { height: 1.25rem; }
 .typing { position: absolute; bottom: 100%; left: 0; margin: 0; padding: 0 0.25rem; font-size: 0.8rem; line-height: 1.25rem; color: #666; background: white; border-radius: 4px; }
 @media (max-width: 768px) {
 	/* Room for the tab bar under the chat, so that at the very bottom the message box covers nothing. */
-	.member .chat { margin-bottom: calc(40px + env(safe-area-inset-bottom)); }
-	.composer { bottom: calc(56px + env(safe-area-inset-bottom)); }
+	.member .chat { margin-bottom: calc(var(--tabs) - 1rem); }
+	.composer { bottom: var(--tabs); }
+	/* While typing a message, the tabs make way for the keyboard. */
+	.member:has(.composer textarea:focus) ~ .tabbar { display: none; }
+	.member .chat:has(.composer textarea:focus) { margin-bottom: 0; }
+	.composer:has(textarea:focus) { bottom: 0; }
 }
 .chat-list button { display: block; width: 100%; min-height: 48px; margin-bottom: 0.4rem; padding: 0.5rem 0.9rem; text-align: left; font: inherit; color: #16213e; background: white; border: 2px solid #e9ecef; border-radius: 8px; cursor: pointer; }
 .chat-list small { color: #666; }

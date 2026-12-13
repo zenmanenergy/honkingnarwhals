@@ -33,6 +33,17 @@ cd ..
 echo "== Database =="
 bash Server/Migrate.sh
 
+# Chat photos need a bigger upload limit than the first nginx set up allowed.
+SITE="$(grep -l "root $PWD/Client/build" /etc/nginx/sites-enabled/* 2>/dev/null | head -n 1 || true)"
+if [ -n "$SITE" ]; then
+	SITE="$(readlink -f "$SITE")"
+	if grep -q 'client_max_body_size 64k;' "$SITE"; then
+		echo "== nginx =="
+		sed -i 's/client_max_body_size 64k;/client_max_body_size 1m;/' "$SITE"
+		nginx -t && systemctl reload nginx
+	fi
+fi
+
 echo "== Restart =="
 if ! systemctl cat "$SERVICE" >/dev/null 2>&1; then
 	echo "Built, but the $SERVICE service is not installed. See docs/DEV-SETUP.md (dev) or docs/SETUP.md (live)." >&2

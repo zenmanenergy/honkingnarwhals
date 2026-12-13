@@ -375,3 +375,13 @@ CREATE TABLE IF NOT EXISTS chatTyping (
 	UNIQUE (userId, channel),
 	FOREIGN KEY (userId) REFERENCES users(id) ON DELETE CASCADE
 ) DEFAULT CHARSET=utf8mb4;
+
+-- A photo sent in a chat: a small JPEG as a data URL, shrunk on the sender's phone.
+CREATE TABLE IF NOT EXISTS chatPhotos (
+	id CHAR(39) NOT NULL PRIMARY KEY,
+	messageId CHAR(39) NOT NULL UNIQUE,
+	image MEDIUMTEXT NOT NULL,
+	width SMALLINT NOT NULL,
+	height SMALLINT NOT NULL,
+	FOREIGN KEY (messageId) REFERENCES chatMessages(id) ON DELETE CASCADE
+) DEFAULT CHARSET=utf8mb4;
