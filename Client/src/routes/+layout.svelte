@@ -7,9 +7,11 @@
 	import { page } from '$app/state';
 	import { getMemberToken } from '$lib/memberSession.js';
 	import { VIEWS, fetchMe, switchView } from '$lib/viewAs.js';
-	import { clearBadge, mustTurnOn } from '$lib/push.js';
+	import { clearBadge, mustTurnOn, markOffered, shouldOffer } from '$lib/push.js';
 	import { isActive, teamLinks } from '$lib/nav.js';
 	import { CONTACT_EMAIL } from '$lib/config.js';
+	import { noteTap } from '$lib/busy.svelte.js';
+	import Spinner from '$lib/Spinner.svelte';
 
 	let { children } = $props();
 	let menuOpen = $state(false);
@@ -65,8 +67,11 @@
 			return;
 		}
 		if (path.startsWith('/alerts')) return;
-		mustTurnOn().then((needed) => {
-			if (needed && page.url.pathname === path) goto('/alerts', { replaceState: true });
+		mustTurnOn().then(async (needed) => {
+			const offer = !needed && await shouldOffer();
+			if (!(needed || offer) || page.url.pathname !== path) return;
+			if (offer) markOffered();
+			goto(offer ? '/alerts?first=1' : '/alerts', { replaceState: true });
 		});
 	});
 
@@ -79,7 +84,9 @@
 	});
 </script>
 
-<svelte:window bind:scrollY={scrolled} />
+<svelte:window bind:scrollY={scrolled} onclickcapture={noteTap} onchangecapture={noteTap} onsubmitcapture={noteTap} />
+
+<Spinner />
 
 <nav class="navbar" style:box-shadow={scrolled > 100 ? '0 4px 20px rgba(0, 0, 0, 0.4)' : null}>
 	<div class="nav-container">

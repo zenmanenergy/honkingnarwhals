@@ -3,6 +3,7 @@
 	import { goto } from '$app/navigation';
 	import Avatar from '$lib/Avatar.svelte';
 	import { getMemberToken } from '$lib/memberSession.js';
+	import { working } from '$lib/busy.svelte.js';
 	import { dayOf, fetchChannels, fetchMessages, fetchPhoto, fetchPictures, fetchSeen, merge, moderate, preparePhoto, sendChat, sendTyping, setChannelMute, timeOf, typingLine } from './chat.js';
 
 	const EVERY = 3000;
@@ -106,7 +107,7 @@
 		errorMessage = '';
 		const asked = current;
 		try {
-			const ready = await preparePhoto(file);
+			const ready = await working(() => preparePhoto(file));
 			if (asked !== current) return;
 			photo = ready;
 			toBottom();

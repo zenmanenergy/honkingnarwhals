@@ -1,10 +1,15 @@
 <script>
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
+	import { page } from '$app/state';
+	import { working } from '$lib/busy.svelte.js';
 	import { getMemberToken } from '$lib/memberSession.js';
 	import { fetchPushStatus, isInstalled, isIphone, isSupported, refreshDevice, sendMessage, sendTest, setMute, turnOff, turnOn } from '$lib/push.js';
 
 	let isLoading = $state(true);
+	// Shown on its own after signing in, rather than picked from the menu.
+	const first = $derived(page.url.searchParams.has('first'));
+	const onPhone = /Android|iPhone|iPad|iPod/.test(navigator.userAgent);
 	let status = $state({ publicKey: '', muted: [], students: [] });
 	// 'install' (iPhone, not on the Home Screen), 'unsupported', 'off' or 'on'
 	let device = $state('off');
@@ -37,10 +42,10 @@
 	async function enable() {
 		errorMessage = '';
 		busy = true;
-		const result = await turnOn(status.publicKey);
+		const result = await working(() => turnOn(status.publicKey));
 		if (result.success) {
 			device = 'on';
-			if (installed) goto('/dashboard');
+			if (installed || first) goto('/dashboard');
 		} else {
 			blocked = Notification.permission === 'denied';
 			errorMessage = result.message;
@@ -113,9 +118,18 @@
 							<p>Get new tasks and schedule changes on this device. Without it, only urgent messages come, by email.</p>
 						{/if}
 						{#if blocked}
-							<p>They are blocked for this app. Open your phone's Settings, then Notifications, then Narwhals, and turn on Allow Notifications. Come back and tap the button.</p>
+							{#if onPhone}
+								<p>They are blocked for this app. Open your phone's Settings, then Notifications, then Narwhals, and turn on Allow Notifications. Come back and tap the button.</p>
+							{:else}
+								<p>They are blocked for this site. Click the icon just left of the web address, change Notifications to Allow, then reload this page and press the button.</p>
+							{/if}
 						{/if}
-						<div class="task-buttons"><button class="primary" disabled={busy} onclick={enable}>Turn on notifications</button></div>
+						<div class="task-buttons">
+							<button class="primary" disabled={busy} onclick={enable}>Turn on notifications</button>
+							{#if first}
+								<button onclick={() => goto('/dashboard')}>Not now</button>
+							{/if}
+						</div>
 					{:else}
 						<p>Notifications are on for this device.</p>
 						<div class="task-buttons">

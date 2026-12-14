@@ -50,11 +50,34 @@ export async function mustTurnOn() {
 	}
 }
 
+const LATER = 'honkingNarwhalsNotifyShown';
+
+// In a browser tab the screen is shown first, once per visit and after each sign-in, but it can be skipped.
+export async function shouldOffer() {
+	try {
+		if (isInstalled() || !isSupported() || sessionStorage.getItem(LATER)) return false;
+		if (await refreshDevice()) return false;
+		const status = await fetchPushStatus();
+		return !!(status.success && status.publicKey);
+	} catch (error) {
+		console.error(error);
+		return false;
+	}
+}
+
+export function markOffered() {
+	try { sessionStorage.setItem(LATER, '1'); } catch { /* storage blocked: it may be shown again */ }
+}
+
+export function offerAgain() {
+	try { sessionStorage.removeItem(LATER); } catch { /* nothing to clear */ }
+}
+
 // Call straight from a button tap: iPhones only ask for permission in answer to one.
 export async function turnOn(publicKey) {
 	try {
 		if (await Notification.requestPermission() !== 'granted') {
-			return { success: false, message: 'Notifications are blocked. Allow them for Narwhals in the phone settings.' };
+			return { success: false, message: 'Notifications are blocked.' };
 		}
 		const manager = (await registration()).pushManager;
 		const subscription = await manager.getSubscription()

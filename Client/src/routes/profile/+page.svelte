@@ -1,4 +1,5 @@
 <script>
+	import { working } from '$lib/busy.svelte.js';
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import Avatar from '$lib/Avatar.svelte';
@@ -41,7 +42,7 @@
 		if (!file) return;
 		busy = true;
 		try {
-			const result = await savePicture(await shrink(file));
+			const result = await savePicture(await working(() => shrink(file)));
 			if (result.success) await load();
 			say('picture', result, 'Picture saved.');
 		} catch (error) {

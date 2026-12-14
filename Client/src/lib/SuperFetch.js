@@ -1,8 +1,13 @@
 import { API_URL } from './config.js';
 import { getToken } from './session.js';
+import { watched } from './busy.svelte.js';
 
 // Pass a plain object as formData to send a POST (login and signup only). Everything else is a GET.
-export async function SuperFetch(path, formData = null, token = getToken()) {
+export function SuperFetch(path, formData = null, token = getToken()) {
+	return watched(path, () => send(path, formData, token));
+}
+
+async function send(path, formData, token) {
 	const options = { headers: {} };
 	if (token) options.headers.Authorization = `Bearer ${token}`;
 	if (formData) {

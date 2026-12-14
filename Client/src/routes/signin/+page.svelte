@@ -2,6 +2,7 @@
 	import { goto } from '$app/navigation';
 	import { clearMemberToken, setMemberToken } from '$lib/memberSession.js';
 	import { clearToken, setToken } from '$lib/session.js';
+	import { offerAgain } from '$lib/push.js';
 	import { signIn } from './signin.js';
 
 	let email = $state('');
@@ -28,6 +29,7 @@
 				clearToken();
 				setMemberToken(result.token);
 			}
+			offerAgain();
 			goto('/dashboard', { replaceState: true });
 		} else {
 			message = result.message;
