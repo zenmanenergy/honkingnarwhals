@@ -6,6 +6,7 @@ from User.DeleteUser import delete_user
 from User.GetUser import get_user
 from User.GetUsers import get_users
 from User.LinkUsers import link_users, unlink_users
+from User.ResetPassword import reset_password
 from User.SaveUser import save_user
 
 blueprint = Blueprint('User', __name__)
@@ -57,6 +58,18 @@ def DeleteUser():
 		authorization = request.headers.get('Authorization', '')
 		user_id = request.args.get('id', '')
 		result = delete_user(authorization, user_id)
+		return jsonify(result)
+	except Exception as e:
+		return Debugger(e)
+
+
+@blueprint.route('/api/users/reset-password', methods=['GET'])
+@cross_origin()
+def ResetPassword():
+	try:
+		authorization = request.headers.get('Authorization', '')
+		user_id = request.args.get('id', '')
+		result = reset_password(authorization, user_id)
 		return jsonify(result)
 	except Exception as e:
 		return Debugger(e)

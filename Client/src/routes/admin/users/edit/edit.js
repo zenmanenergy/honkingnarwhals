@@ -41,3 +41,7 @@ export function linkUsers(parentId, studentId) {
 export function unlinkUsers(parentId, studentId) {
 	return adminFetch(`/api/users/unlink?${new URLSearchParams({ parentId, studentId })}`);
 }
+
+export function resetPassword(id) {
+	return adminFetch(`/api/users/reset-password?${new URLSearchParams({ id })}`);
+}

@@ -19,3 +19,7 @@ export function roleNames(user) {
 	const roles = [['isStudent', 'Student'], ['isParent', 'Parent'], ['isMentor', 'Mentor'], ['isAdmin', 'Admin']];
 	return roles.filter(([key]) => user[key]).map(([, name]) => name).join(', ');
 }
+
+export function resetPassword(id) {
+	return adminFetch(`/api/users/reset-password?${new URLSearchParams({ id })}`);
+}

@@ -2,7 +2,7 @@
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
-	import { deleteUser, emptyUser, fetchUser, findUsers, linkUsers, saveUser, unlinkUsers } from './edit.js';
+	import { deleteUser, emptyUser, fetchUser, findUsers, linkUsers, resetPassword, saveUser, unlinkUsers } from './edit.js';
 
 	let isLoading = $state(true);
 	let user = $state(emptyUser());
@@ -47,6 +47,14 @@
 		message = 'Saved.';
 		await goto(`/admin/users/edit?id=${result.id}`, { replaceState: true, keepFocus: true });
 		await load(result.id);
+	}
+
+	async function reset() {
+		if (!confirm(`Set ${saved.firstName}'s password to "password"? They must choose a new one when they sign in.`)) return;
+		message = '';
+		const result = await resetPassword(saved.id);
+		if (!show(result)) return;
+		message = `Password is now "${result.password}". They choose their own when they sign in.`;
 	}
 
 	async function remove() {
@@ -176,6 +184,9 @@
 
 						<div class="admin-toolbar">
 							<button type="submit">Save</button>
+							{#if saved.id && (saved.isAdmin || saved.canSignIn)}
+								<button type="button" onclick={reset}>Reset password</button>
+							{/if}
 							{#if saved.id}
 								<button type="button" class="danger" onclick={remove}>Delete</button>
 							{/if}

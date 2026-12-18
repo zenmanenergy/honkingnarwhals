@@ -2,7 +2,7 @@
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { getToken } from '$lib/session.js';
-	import { PAGE_SIZE, fetchUsers, logout, roleNames } from './users.js';
+	import { PAGE_SIZE, fetchUsers, logout, resetPassword, roleNames } from './users.js';
 
 	let isLoading = $state(true);
 	let users = $state([]);
@@ -11,6 +11,17 @@
 	let search = $state('');
 	let role = $state('');
 	let errorMessage = $state('');
+	// The person being asked about, and what happened for each person reset.
+	let asking = $state('');
+	let notes = $state({});
+
+	async function reset(user) {
+		asking = '';
+		const result = await resetPassword(user.id);
+		notes[user.id] = result.success
+			? `Password is now "${result.password}". They choose their own when they sign in.`
+			: result.message;
+	}
 
 	async function load(newOffset) {
 		const result = await fetchUsers(search, role, newOffset);
@@ -72,6 +83,16 @@
 						<h3><a href="/admin/users/edit?id={user.id}">{user.firstName} {user.lastName}</a></h3>
 						<p>{roleNames(user)}{user.canSignIn ? '' : ' - cannot sign in yet'}</p>
 						<p>{user.email} {user.phone}</p>
+						{#if asking === user.id}
+							<p>Set the password to "password"? They are signed out and must choose a new one.</p>
+							<div class="task-buttons">
+								<button type="button" class="danger" onclick={() => reset(user)}>Yes, reset</button>
+								<button type="button" onclick={() => (asking = '')}>Cancel</button>
+							</div>
+						{:else}
+							<div class="task-buttons"><button type="button" onclick={() => (asking = user.id)}>Reset password</button></div>
+						{/if}
+						{#if notes[user.id]}<p role="status">{notes[user.id]}</p>{/if}
 					</div>
 				{/each}
 
